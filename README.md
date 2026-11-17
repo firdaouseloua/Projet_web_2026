@@ -1,0 +1,75 @@
+Objectif : 
+- Inscription, connexion et déconnexion
+- Base de données des plasmides, collections et templates
+- Importation des collections publiques pYTK/pYS et d'un template
+- Génération de 1 000 collections et 300 templates pour tester la montée en charge
+- Consultation et téléchargement des templates et collections publiques
+- Simulation d'une campagne avec InSillyClo
+- Recherche multicritère des plasmides avec combinaison ET
+- Affichage détaillé et séquence brute d'un plasmide
+- Export des données et plasmides produits
+- Sécurité, interface graphique, documentation et tests
+
+Options possibles : 
+
+- Sauvegarde des collections privées pour les réutiliser.
+- Sauvegarde des fichiers de correspondance nom-identifiant.
+- Sélection d'une collection enregistrée lors d'une simulation.
+- Paramètres supplémentaires de simulation (enzymes, concentrations, amorces) si l'intégration de base fonctionne.
+
+Options (si tout est fini) :
+
+- Gestion des équipes, cheffes d'équipe et partage avancé.
+- Workflow de publication et de validation des plasmides.
+- Création et modification des templates directement dans le navigateur.
+- Éditeur génomique interactif avec annotations cliquables.
+- Recherche par similarité de séquences.
+- Intégration de banques biologiques externes.
+- Gestion des permissions administrateur au-delà des mécanismes Django nécessaires.
+
+## Plasmides, collections et base de données [Franck]
+
+Module Django : `plasmids` | modèles biologiques et stockage.
+
+- Concevoir les modèles `Plasmid`, `Collection` et leurs relations.
+- Importer les fichiers GenBank de pYTK et pYS.
+- Créer la commande d'initialisation des collections publiques.
+- Afficher les collections et les plasmides.
+- Gérer le téléchargement des collections et leur éventuelle sauvegarde privée.
+- Tester les doublons et la montée en charge.
+
+## Simulation des campagnes [Firdaous]
+
+Module Django : `campaigns` | intégration scientifique avec InSillyClo.
+
+- Étudier les commandes et exemples fournis dans `data_web.zip`.
+- Développer le formulaire de simulation.
+- Permettre l'envoi d'un template rempli, d'une archive GenBank et d'un fichier de correspondance.
+- Appeler InSillyClo depuis Python, sans réimplémenter ses calculs.
+- Récupérer les résultats et les erreurs.
+- Permettre de télécharger les plasmides générés.
+- Ajouter éventuellement les paramètres de gel et de dilution.
+
+## Recherche et visualisation biologique [Eloise]
+
+Module Django : `search` | exploration des plasmides.
+
+- Développer un formulaire avec plusieurs critères.
+- Rechercher par nom, motif de séquence, type et sites de restriction.
+- Combiner les filtres avec un ET logique.
+- Ajouter une page de résultats avec pagination.
+- Créer la vue détaillée d'un plasmide.
+- Afficher sa séquence brute et ses informations.
+- Tester les recherches avec beaucoup de collections.
+
+## Utilisatrices, interface et intégration [Klervi]
+
+Module Django : `accounts` | authentification et expérience utilisateur.
+
+- Implémenter inscription, connexion, déconnexion.
+- Configurer l'identification par email.
+- Contrôler l'accès aux pages privées.
+- Concevoir le thème graphique et la navigation.
+- Créer les pages d'accueil et de tableau de bord.
+- Préparer les templates HTML communs.
+- Vérifier l'intégration de toutes les parties et documenter le lancement.
