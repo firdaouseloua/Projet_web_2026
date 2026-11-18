@@ -50,7 +50,7 @@ Module Django : `campaigns` | intégration scientifique avec InSillyClo.
 - Permettre de télécharger les plasmides générés.
 - Ajouter éventuellement les paramètres de gel et de dilution.
 
-## Recherche et visualisation biologique [Eloise]
+## Recherche et visualisation biologique [Eloïse]
 
 Module Django : `search` | exploration des plasmides.
 
