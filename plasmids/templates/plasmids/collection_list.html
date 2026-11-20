@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Plasmid Collections</title>
+</head>
+<body>
+    <h1>Plasmid Collections</h1>
+
+    {% for collection in collections %}
+        <div>
+            <h2>
+                <a href="{% url 'plasmids:collection_detail' collection.pk %}">
+                    {{ collection.name }}
+                </a>
+            </h2>
+            <p>{{ collection.description }}</p>
+        </div>
+    {% empty %}
+        <p>No available collection for the moment.</p>
+    {% endfor %}
+</body>
+</html>
