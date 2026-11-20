@@ -13,6 +13,8 @@ https://github.com/firdaouseloua/Projet_web_2026
 git clone https://github.com/firdaouseloua/Projet_web_2026 \
 virtualenv .venv      (si besoin) \
 source .venv/bin/activate \
+sudo apt update
+sudo apt install -y libcairo2-dev python3-dev (si problème avec pip install)
 pip install -r requirements.txt \
 python manage.py check \
 python manage.py makemigrations --check --dry-run \
