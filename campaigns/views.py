@@ -1,3 +1,151 @@
-from django.shortcuts import render
+import io
+import re
+import secrets
+import zipfile
 
-# Create your views here.
+from django.core.cache import cache
+from django.http import Http404, HttpResponse
+from django.shortcuts import redirect, render
+from django.utils.http import content_disposition_header
+
+from .forms import CampaignForm
+from .runner import run_campaign
+
+
+RESULT_LIFETIME = 15 * 60  # 15 minutes, then the results disappear :)
+
+
+def get_campaign_results(request):
+    # The session tells us which simulation belongs to this user
+    # We don't want people downloading each other's plasmids hihihi 
+    token = request.session.get("campaign_result_token")
+
+    if not token:
+        raise Http404("No simulation results found.")
+
+    results = cache.get(f"campaign:{token}")
+
+    if results is None:
+        raise Http404("Results expired. Please run the simulation again.")
+
+    return results
+
+
+def simulate_campaign(request):
+    if request.method == "POST":
+        form = CampaignForm(request.POST, request.FILES)
+
+        if form.is_valid():
+            try:
+                # Here we go again. Let InSillyClo do the science!!
+                results = run_campaign(
+                    template=form.cleaned_data["template"],
+                    plasmids_zip=form.cleaned_data["plasmids_zip"],
+                    correspondence=form.cleaned_data["correspondence"],
+                    concentration=form.cleaned_data["concentration"],
+                )
+
+                # Keep the results temporarily so the user can download them
+                # No database model needed for this first version
+                if len(results) > 20 * 1024 * 1024:
+                    raise ValueError("The results archive is too large.")
+
+                token = secrets.token_urlsafe(24)
+                cache.set(
+                    f"campaign:{token}",
+                    results,
+                    timeout=RESULT_LIFETIME,
+                )
+
+                request.session["campaign_result_token"] = token
+
+                # Finally a real results page, not just a surprise download !
+                return redirect("campaigns:result")
+
+            except (ValueError, RuntimeError, OSError) as error:
+                # If science refuses to cooperate, at least explain whyyyyy
+                form.add_error(None, str(error))
+
+    else:
+        form = CampaignForm()
+
+    return render(
+        request,
+        "campaigns/simulate.html",
+        {"form": form},
+    )
+
+
+def campaign_result(request):
+    results = get_campaign_results(request)
+
+    # Open the ZIP in memory. No need to extract everything again
+    try:
+        with zipfile.ZipFile(io.BytesIO(results)) as archive:
+            files = archive.namelist()
+
+    except zipfile.BadZipFile as error:
+        raise Http404("Invalid results archive.") from error
+
+    # Only show the generated GenBank files in the plasmid list 
+    plasmids = sorted([
+        name for name in files
+        if re.fullmatch(r"[A-Za-z0-9_-]+\.gb", name, re.IGNORECASE)
+    ])
+
+    return render(
+        request,
+        "campaigns/result.html",
+        {
+            "plasmids": plasmids,
+            "plasmid_count": len(plasmids),
+            "file_count": len(files),
+        },
+    )
+
+
+def download_results(request):
+    # Download all the files, including gels and dilution tables
+    results = get_campaign_results(request)
+
+    response = HttpResponse(
+        results,
+        content_type="application/zip",
+    )
+
+    response["Content-Disposition"] = content_disposition_header(
+        as_attachment=True,
+        filename="campaign_results.zip",
+    )
+
+    return response
+
+
+def download_plasmid(request, filename):
+    # Just one plasmid this time. The others can stay home kkkkk
+    if not re.fullmatch(r"[A-Za-z0-9_-]+\.gb", filename, re.IGNORECASE):
+        raise Http404("Invalid plasmid filename.")
+
+    results = get_campaign_results(request)
+
+    try:
+        with zipfile.ZipFile(io.BytesIO(results)) as archive:
+            if filename not in archive.namelist():
+                raise Http404("Plasmid not found.")
+
+            plasmid_data = archive.read(filename)
+
+    except zipfile.BadZipFile as error:
+        raise Http404("Invalid results archive.") from error
+
+    response = HttpResponse(
+        plasmid_data,
+        content_type="application/octet-stream",
+    )
+
+    response["Content-Disposition"] = content_disposition_header(
+        as_attachment=True,
+        filename=filename,
+    )
+
+    return response
