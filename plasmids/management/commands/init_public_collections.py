@@ -11,7 +11,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         base = Path(settings.BASE_DIR)/"data"/"public"
         mapping = {}
-        for csv_path in sorted((base/"correspondances").glob("*.csv")):
+        for csv_path in sorted((base/"correspondences").glob("*.csv")):
             rows = importers.import_correspondence(csv_path)
 
             self.stdout.write(f"correspondence {csv_path.name}: {len(rows)} rows")
