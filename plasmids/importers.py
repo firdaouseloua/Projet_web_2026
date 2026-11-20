@@ -21,9 +21,18 @@ def read_correspondence(filepath):
     return {e[0].strip(): (e[1].strip() if len(e) > 1 else "", e[2].strip() if len(e) > 2 else "") for e in table}
         
 def import_correspondence(filepath):
+    """
+    Import the correspondence file inside the database
+    Input : the correspondence file
+    Output : Import the table in the database and outputs the table
+    """
     path = Path(filepath)
     mapping = read_correspondence(path)
-    table
+    table, created = CorrespondenceTable.objects.get_or_create(name=path.stem, owner=None, defaults={"is_public": True})
+    if created:
+        #entry_list = [CorrespondenceEntry(table=table, identifier=i, name=n, plasmid_type=t) for i, (n,t) in mapping.items()]
+        CorrespondenceEntry.objects.bulk_create(CorrespondenceEntry(table=table, identifier=i, name=n, plasmid_type=t) for i, (n,t) in mapping.items())
+    return mapping
 
 def read_genbank(filepath):
     """
@@ -51,3 +60,24 @@ def read_collection(folder_path):
         plasmid_data = read_genbank(filepath)
         plasmids.append(plasmid_data)
     return plasmids
+
+def import_collection(folder_path, name, mapper=None, owner=None, is_public=True):
+    mapper = mapper or {}
+    collection, _ = Collection.objects.get_or_create(name=name, owner=owner, defaults={"is_public": is_public})
+    plasmid_collection = read_collection(folder_path)
+    for plasmid in plasmid_collection:
+        id, real_name, seq = plasmid["identifier"], plasmid["name"], str(plasmid["sequence"]).upper()
+        mapped_name, ptype = mapper.get(id, ("", ""))
+        final_name = mapped_name or real_name or id
+        #new_plasmid, _ = Plasmid.objects.get_or_create(identifier=id, sequence=seq, defaults={"name": final_name, "plasmid_type": ptype})
+        new_plasmid, _ = Plasmid.objects.update_or_create(identifier=id, sequence=seq, defaults={"name": final_name, "plasmid_type": ptype})
+        CollectionPlasmid.objects.get_or_create(collection=collection, plasmid=new_plasmid, defaults={"filename": plasmid["identifier"]})
+    return collection
+
+def import_template(filepath):
+    path = Path(filepath)
+    template, created = CampaignTemplate.objects.get_or_create(name=path.stem, owner=None, defaults={"is_public": True})
+    if created:
+        with path.open("rb") as temp:
+            template.file.save(path.name, File(temp), save=True)
+    return template
