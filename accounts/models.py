@@ -3,6 +3,7 @@ from django.db import models
 from django.utils import timezone
 
 class ManagerUtilisateur(BaseUserManager):
+    use_in_migrations = True
     def create_user(self, email, password, first_name, last_name, is_staff=False, is_superuser=False, is_active=True):
         if not email:
             raise ValueError("! You need to put an email ! ")
