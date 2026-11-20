@@ -134,3 +134,5 @@ MAILERS = {
 
 # Déclaration d'un utilisateur 
 AUTH_USER_MODEL = "accounts.Utilisateur"
+
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
