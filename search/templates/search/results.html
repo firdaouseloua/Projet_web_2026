@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Search results</h1>
+
+<form method="get" action="{% url 'search:results' %}">
+  {{ form.as_p }}
+  <button type="submit">Refine</button>
+</form>
+
+<p>{{ total }} plasmid{{ total|pluralize }} found{{ total|pluralize }}.</p>
+
+{% if page.object_list %}
+<table>
+  <thead>
+    <tr><th>Nom</th><th>Type</th><th>Collection</th></tr>
+  </thead>
+  <tbody>
+    {% for plasmid in page %}
+    <tr>
+      <td>{{ plasmid.name }}</td>
+      <td>{{ plasmid.plasmid_type }}</td>
+      <td>{% for c in plasmid.collections.all %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<nav class="pagination">
+  {% if page.has_previous %}
+    <a href="?{{ querystring }}&page={{ page.previous_page_number }}">« Previous</a>
+  {% endif %}
+  <span>Page {{ page.number }} / {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}
+    <a href="?{{ querystring }}&page={{ page.next_page_number }}">Next »</a>
+  {% endif %}
+</nav>
+{% else %}
+  <p>Aucun résultat.</p>
+{% endif %}
+{% endblock %}

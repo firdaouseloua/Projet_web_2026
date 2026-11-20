@@ -1,0 +1,68 @@
+import operator
+from functools import reduce
+from Bio.Seq import Seq
+from django.db.models import Q
+from plasmids.models import Plasmid
+
+# Recognition sites (5'->3')
+# Other restriction enzymes can be added here
+RESTRICTION_ENZYMES = {
+    "BsaI": "GGTCTC",
+    "BsmBI": "CGTCTC",
+    "BbsI": "GAAGAC",
+    "EcoRI": "GAATTC",
+    "BamHI": "GGATCC",
+    "HindIII": "AAGCTT",
+    "NotI": "GCGGCCGC",
+    "XhoI": "CTCGAG",
+}
+
+
+def _on_both_strands(pattern):
+    """
+    Q object that searches for the motif on both the forward and reverse complement strands.
+    """
+    reverse = str(Seq(pattern).reverse_complement())
+    q = Q(sequence__icontains=pattern)
+    if reverse != pattern:
+        q |= Q(sequence__icontains=reverse)
+    return q
+
+
+def filter_name(name):
+    return Q(name__icontains=name) if name else None
+
+
+def filter_motif(motif):
+    return _on_both_strands(motif) if motif else None
+
+
+def filter_type(plasmid_type):
+    return Q(plasmid_type=plasmid_type) if plasmid_type else None
+
+
+def filter_restriction_sites(enzymes):
+    """
+    Plasmids containing the site of at least one of the selected enzymes.
+    """
+    qs = [_on_both_strands(RESTRICTION_ENZYMES[e]) for e in enzymes if e in RESTRICTION_ENZYMES]
+    return reduce(operator.or_, qs) if qs else None
+
+
+def combine(qs):
+    return reduce(operator.and_, qs)
+
+
+def search_plasmids(cleaned_data):
+    criteria = [
+        filter_name(cleaned_data.get("name")),
+        filter_motif(cleaned_data.get("motif")),
+        filter_type(cleaned_data.get("plasmid_type")),
+        filter_restriction_sites(cleaned_data.get("restriction_sites")),
+    ]
+    criteria = [c for c in criteria if c is not None]
+
+    queryset = Plasmid.objects.prefetch_related("collections").order_by("name")
+    if not criteria:
+        return queryset
+    return queryset.filter(combine(criteria))
