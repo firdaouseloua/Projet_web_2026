@@ -132,5 +132,5 @@ MAILERS = {
     },
 }
 
-# Déclaration d'un user 
-#AUTH_USER_MODEL = "accounts.User"
+# Déclaration d'un utilisateur 
+AUTH_USER_MODEL = "accounts.Utilisateur"

@@ -11,3 +11,6 @@ media/*
 # README rendu en HTML
 README.html
 README_files/
+
+# Own local data
+data_web

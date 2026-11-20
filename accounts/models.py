@@ -5,7 +5,7 @@ from django.utils import timezone
 class ManagerUtilisateur(BaseUserManager):
     def create_user(self, email, password, first_name, last_name, is_staff=False, is_superuser=False, is_active=True):
         if not email:
-            raise ValueError("/!\ Il faut renseigner un email /!\ ")
+            raise ValueError("/!\\ Il faut renseigner un email /!\\ ")
         user=self.model(
             email=self.normalize_email(email),
             first_name=first_name,
