@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Simulation Results | PlasmidForge</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+            color: #243041;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        .success {
+            color: #21845b;
+            font-weight: bold;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .stat {
+            flex: 1;
+            background: #f0f5f8;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .stat h2 {
+            margin: 0;
+            font-size: 30px;
+        }
+
+        .stat p {
+            margin-bottom: 0;
+            color: #657184;
+        }
+
+        .plasmid {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .plasmid:last-child {
+            border-bottom: none;
+        }
+
+        a.button {
+            display: inline-block;
+            padding: 10px 16px;
+            background: #2463a5;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        a.button:hover {
+            background: #184b80;
+        }
+
+        .footer {
+            margin-top: 25px;
+        }
+
+        @media (max-width: 500px) {
+            .stats {
+                flex-direction: column;
+            }
+
+            .plasmid {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- We actually made it. The plasmids survived the simulation ! -->
+    <div class="card">
+        <h1>Simulation Results </h1>
+
+        <p class="success">
+            ✓ Simulation completed successfully!
+        </p>
+
+        <p>
+            InSillyClo has finished processing your campaign.
+            Here is what we managed to generate.
+        </p>
+
+        <div class="stats">
+            <div class="stat">
+                <h2>{{ plasmid_count }}</h2>
+                <p>Generated plasmids</p>
+            </div>
+
+            <div class="stat">
+                <h2>{{ file_count }}</h2>
+                <p>Total output files</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- The actual GenBank files, not just their names for decoration :/ -->
+    <div class="card">
+        <h2>Generated Plasmids</h2>
+
+        {% for plasmid in plasmids %}
+            <div class="plasmid">
+                <span> {{ plasmid }}</span>
+
+                <a
+                    class="button"
+                    href="{% url 'campaigns:download_plasmid' plasmid %}">
+                    Download
+                </a>
+            </div>
+
+        {% empty %}
+            <p>No GenBank plasmids were generated.</p>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h2>Complete Results</h2>
+
+        <p>
+            Download all generated files, including dilution tables,
+            gel images and GenBank sequences.
+        </p>
+
+        <!-- One ZIP to rule them all -->
+        <a
+            class="button"
+            href="{% url 'campaigns:download_results' %}">
+            Download All Results (.zip)
+        </a>
+    </div>
+
+    <div class="footer">
+        <a href="{% url 'campaigns:simulate' %}">
+            ← Run another simulation
+        </a>
+    </div>
+
+</div>
+
+</body>
+</html>
