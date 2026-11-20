@@ -2,12 +2,12 @@ from django.db import models
 from django.conf import settings
 
 class Plasmid(models.Model):
-    identifier = models.CharField(max_length=255)  # plasmid identifier (e.g., pYTK045)
+    identifier = models.CharField(max_length=255)  # plasmid identifier 
     name = models.CharField(max_length=255)
     sequence = models.TextField()  # plasmid nucleotide sequence
-    plasmid_type = models.CharField(max_length=100, blank=True)   # plasmid type (e.g., vector, insert, etc.)
+    plasmid_type = models.CharField(max_length=255, blank=True)   # plasmid type 
     
-    # shows the name instead of the default "Plasmid object (1)" in the Django admin interface
+    # shows the name instead in the Django admin interface
     def __str__(self):
         return self.name
 
@@ -22,18 +22,16 @@ class Collection(models.Model):
     # many-to-many relationship with Plasmid through CollectionPlasmid
     plasmids = models.ManyToManyField(Plasmid, through= "CollectionPlasmid", related_name='entries')
     
-    # shows the name instead of the default "Collection object (1)" in the Django admin interface
     def __str__(self):
         return self.name
     
 
-# A table that links collections and plasmids, allowing for additional information (like filename) to be stored for each plasmid in a collection    
+# A table that links collections and plasmids, allowing for additional information to be stored for each plasmid in a collection    
 class CollectionPlasmid(models.Model):
     collection = models.ForeignKey(Collection, on_delete=models.CASCADE, related_name="entries")
     plasmid = models.ForeignKey(Plasmid, on_delete=models.CASCADE)
     filename = models.CharField(max_length=255, blank=True)
     
-    # shows the filename instead of the default "CollectionPlasmid object (1)" in the Django admin interface
     def __str__(self):
         return self.filename
 
