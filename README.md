@@ -1,4 +1,26 @@
-Objectif : 
+## Membres du projet :
+- Firdaous ELOUADI
+- Klervi INIZAN
+- Franck PAN
+- Eloïse DUBOIS-DELALOGE
+
+
+## Url du projet : 
+https://github.com/firdaouseloua/Projet_web_2026
+
+
+## Commandes à éxécuter :
+git clone https://github.com/firdaouseloua/Projet_web_2026
+virtualenv .venv      (si besoin)
+source .venv/bin/activate
+pip install -r requirements.txt
+python manage.py check
+python manage.py makemigration --check --dry-run
+python manage.py migrate
+python manage.py runserver
+
+
+## Objectif : 
 - Inscription, connexion et déconnexion
 - Base de données des plasmides, collections et templates
 - Importation des collections publiques pYTK/pYS et d'un template
