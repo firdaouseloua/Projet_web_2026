@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Search Plasmids</h1>
+<form method="get" action="{% url 'search:results' %}">
+  {{ form.as_p }}
+  <button type="submit">Search</button>
+</form>
+{% endblock %}
