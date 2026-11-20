@@ -69,7 +69,8 @@ def import_collection(folder_path, name, mapper=None, owner=None, is_public=True
         id, real_name, seq = plasmid["identifier"], plasmid["name"], str(plasmid["sequence"]).upper()
         mapped_name, ptype = mapper.get(id, ("", ""))
         final_name = mapped_name or real_name or id
-        new_plasmid, _ = Plasmid.objects.get_or_create(identifier=id, sequence=seq, defaults={"name": final_name, "plasmid_type": ptype})
+        #new_plasmid, _ = Plasmid.objects.get_or_create(identifier=id, sequence=seq, defaults={"name": final_name, "plasmid_type": ptype})
+        new_plasmid, _ = Plasmid.objects.update_or_create(identifier=id, sequence=seq, defaults={"name": final_name, "plasmid_type": ptype})
         CollectionPlasmid.objects.get_or_create(collection=collection, plasmid=new_plasmid, defaults={"filename": plasmid["identifier"]})
     return collection
 
