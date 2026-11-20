@@ -13,8 +13,8 @@ https://github.com/firdaouseloua/Projet_web_2026
 git clone https://github.com/firdaouseloua/Projet_web_2026 \
 virtualenv .venv      (si besoin) \
 source .venv/bin/activate \
-sudo apt update
-sudo apt install -y libcairo2-dev python3-dev (si problème avec pip install)
+sudo apt update \
+sudo apt install -y libcairo2-dev python3-dev (si problème avec pip install) \
 pip install -r requirements.txt \
 python manage.py check \
 python manage.py makemigrations --check --dry-run \
@@ -30,7 +30,7 @@ Répartition et suivi des tâches dans issues :
   - Assignation de toutes les tâches aux personnes concernés
   - Ajout de commentaire et choix d'implémentation si nécessaire
 
---> Global Projet = Issues global comportant tous les objectifs selon de la priorité
+-> Global Projet = Issues global comportant tous les objectifs selon la priorité
     Filtrer par le label "Global Project" pour voir le suivi du projet !
 
 # Objectif principaux (priorité 1) : 
