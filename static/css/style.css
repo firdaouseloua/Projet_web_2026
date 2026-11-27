@@ -3,11 +3,12 @@
   --burgundy-dark: #5c0017;
 }
 
+
 body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
-  color: #222;
-  background: #faf7f7;
+    font-family: Arial, sans-serif;
+    background: #ddcdca;
+    color: #243041;
+    margin: 0;
 }
 
 .banner {
@@ -47,10 +48,12 @@ body {
   text-decoration: underline;
 }
 
+
 .container {
-  max-width: 900px;
-  margin: 2rem auto;
-  padding: 0 1rem;
+    max-width: 850px;
+    margin: 40px auto;
+    padding: 0 20px;
 }
+
 
 a { color: var(--burgundy); }
