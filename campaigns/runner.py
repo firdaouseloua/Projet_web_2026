@@ -1,9 +1,46 @@
 import subprocess
 import tempfile
 import zipfile
+import logging
+import re
 
 from pathlib import Path
 
+logger = logging.getLogger(__name__)
+
+
+def format_simulation_error(stderr, stdout=""):
+    # Nobody signed up to read an entire Python traceback :)
+    details = stderr or stdout or ""
+
+    # Keep the technical chaos in the server logs
+    logger.error("InSillyClo simulation failed:\n%s", details)
+
+    match = re.search(
+        r"\[([^,\]]+),\s*([^\]]+)\]\s*Cannot find sequence",
+        details,
+    )
+
+    if match:
+        plasmid, part = match.groups()
+
+        return (
+            f"Missing plasmid sequence: InSillyClo could not find "
+            f"part '{part}' required for plasmid '{plasmid}'. "
+            "Please check your correspondence table and GenBank archive."
+        )
+
+    if "MissingSequenceForInputPart" in details:
+        return (
+            "A required plasmid sequence could not be found. "
+            "Please check your correspondence table and GenBank archive."
+        )
+
+    # If we don't recognize the error, don't expose internal paths :/
+    return (
+        "InSillyClo could not complete the simulation. "
+        "Please check that your input files are valid and compatible."
+    )
 
 def run_campaign(template, plasmids_zip, correspondence, concentration):
     # Everyone gets their own workspace. No plasmid roommate drama!
@@ -91,7 +128,7 @@ def run_campaign(template, plasmids_zip, correspondence, concentration):
 
         if result.returncode != 0:
             raise RuntimeError(
-                result.stderr or result.stdout or "Simulation failed."
+                format_simulation_error( result.stderr, result.stdout,)
             )
 
         generated_files = list(output_dir.rglob("*"))

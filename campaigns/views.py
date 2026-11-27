@@ -2,6 +2,7 @@ import io
 import re
 import secrets
 import zipfile
+import logging
 
 from django.core.cache import cache
 from django.http import Http404, HttpResponse
@@ -11,7 +12,7 @@ from django.utils.http import content_disposition_header
 from .forms import CampaignForm
 from .runner import run_campaign
 
-
+logger = logging.getLogger(__name__)
 RESULT_LIFETIME = 15 * 60  # 15 minutes, then the results disappear :)
 
 
@@ -62,9 +63,18 @@ def simulate_campaign(request):
                 # Finally a real results page, not just a surprise download !
                 return redirect("campaigns:result")
 
-            except (ValueError, RuntimeError, OSError) as error:
-                # If science refuses to cooperate, at least explain whyyyyy
+            except (ValueError, RuntimeError) as error:
                 form.add_error(None, str(error))
+
+            except OSError:
+                # Internal server drama stays on the server :)
+                logger.exception("Campaign file processing failed")
+
+                form.add_error(
+                    None,
+                    "An error occurred while processing your files. "
+                    "Please try again."
+                )
 
     else:
         form = CampaignForm()
