@@ -6,7 +6,7 @@
 
 body {
     font-family: Arial, sans-serif;
-    background: #ddcdca;
+    background: #efe3e1;
     color: #243041;
     margin: 0;
 }
@@ -57,3 +57,25 @@ body {
 
 
 a { color: var(--burgundy); }
+
+#menu-btn {
+  position: fixed; top: 12px; left: 12px; z-index: 1001;
+  font-size: 24px; background: none; border: 0; cursor: pointer;
+}
+#menu-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 999;
+}
+#side-menu {
+  position: fixed; top: 0; left: 0; height: 100%; width: 250px;
+  background: #800020; color: #fff; padding: 60px 16px 16px;
+  transition: transform .3s; z-index: 1000; overflow-y: auto;
+}
+#side-menu.closed { transform: translateX(-100%); }
+#side-menu a, #side-menu .menu-link {
+  display: block; width: 100%; text-align: left; color: #fff;
+  text-decoration: none; padding: 8px 12px; background: none;
+  border: 0; font: inherit; cursor: pointer;
+}
+#side-menu a:hover, #side-menu .menu-link:hover { background: #5c0017; border-radius: 6px; }
+#side-menu summary { cursor: pointer; padding: 8px 12px; font-weight: bold; }
+#side-menu details a { padding-left: 28px; }
