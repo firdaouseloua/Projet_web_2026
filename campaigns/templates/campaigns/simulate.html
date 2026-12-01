@@ -1,31 +1,19 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Campaign Simulation | PlasmidForge</title>
-</head>
-<body>
+{% extends "base.html" %}
 
+{% block title %}Campaign Simulation | PlasmidForge{% endblock %}
+
+{% block content %}
     <h1>Campaign Simulation</h1>
 
     <p>
-        Upload your files and let InSillyClo handle the science
-        We've suffered enough already
+        Upload your files and let PlaSSSmid handle it.
+        We've suffered enough already.
     </p>
-
-    <!-- The form needs multipart encoding or the files won't actually upload
-         Learned this before losing another hour of my life!! -->
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
 
-        <!-- Django handles the input fields. One less thing to worry about :) -->
         {{ form.as_p }}
 
-        <!-- The button is finally alive! What could possibly go wrong -->
-        <button type="submit">
-            Run Simulation
-        </button>
+        <button type="submit">Run Simulation</button>
     </form>
-
-</body>
-</html>
+{% endblock %}

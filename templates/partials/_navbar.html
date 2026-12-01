@@ -1,0 +1,14 @@
+<header class="banner" style="background:#800020; color:rgb(255, 255, 255); text-align:center; padding:1.5rem 1rem 1rem;">
+  <a class="brand" href="{% url 'home' %}" style="display:block; text-decoration:none; font-size:2.5rem; font-weight:bold;">PlaSSSmid</a>
+  <nav style="margin-top:0.75rem;">
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'logout' %}" style="display:inline">
+        {% csrf_token %}
+        <button type="submit" style="color:rgb(193, 120, 120); background:none; border:none; font:inherit; cursor:pointer;">Déconnexion</button>
+      </form>
+    {% else %}
+      <a href="{% url 'register' %}" style="color:rgb(193, 120, 120); margin:0 0.75rem;">Register</a>
+      <a href="{% url 'login' %}" style="color:rgb(193, 120, 120); margin:0 0.75rem;">Login</a>
+    {% endif %}
+  </nav>
+</header>

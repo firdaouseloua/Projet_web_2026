@@ -5,10 +5,8 @@ from django.shortcuts import redirect, render
 
 from .forms import RegisterForm
 
-
 def home(request):
     return render(request, "home.html")
-
 
 def register(request):
     if request.user.is_authenticated:
@@ -24,5 +22,4 @@ def register(request):
 
 @login_required
 def dashboard(request):
-    # Plus tard : collections privées (plasmids) et simulations (campaigns)
     return render(request, "dashboard.html")

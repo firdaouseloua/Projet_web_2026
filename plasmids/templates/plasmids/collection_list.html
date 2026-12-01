@@ -1,10 +1,6 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Plasmid Collections</title>
-</head>
-<body>
+{% extends "base.html" %}
+{% block title %}Plasmid Collections{% endblock %}
+{% block content %}
     <h1>Plasmid Collections</h1>
 
     {% for collection in collections %}
@@ -19,5 +15,4 @@
     {% empty %}
         <p>No available collection for the moment.</p>
     {% endfor %}
-</body>
-</html>
+{% endblock %}
