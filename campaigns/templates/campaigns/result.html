@@ -1,24 +1,20 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+{% block title %}Simulation Results | PlaSSSmid{% endblock %}
 
-    <title>Simulation Results | PlasmidForge</title>
-
+{% block extra_head %}
     <style>
         body {
             font-family: Arial, sans-serif;
-            background: #f5f7fa;
-            color: #243041;
+            background: #ddcdca;
+            color: #800020;
             margin: 0;
-            padding: 40px 20px;
         }
 
         .container {
             max-width: 850px;
             margin: auto;
+            padding: 40px 20px;
         }
 
         .card {
@@ -34,7 +30,7 @@
         }
 
         .success {
-            color: #21845b;
+            color: #4eae86;
             font-weight: bold;
         }
 
@@ -46,7 +42,7 @@
 
         .stat {
             flex: 1;
-            background: #f0f5f8;
+            background: #f8f0f0;
             padding: 20px;
             border-radius: 8px;
         }
@@ -58,7 +54,7 @@
 
         .stat p {
             margin-bottom: 0;
-            color: #657184;
+            color: #846e65;
         }
 
         .plasmid {
@@ -77,14 +73,14 @@
         a.button {
             display: inline-block;
             padding: 10px 16px;
-            background: #2463a5;
+            background: #a54924;
             color: white;
             text-decoration: none;
             border-radius: 6px;
         }
 
         a.button:hover {
-            background: #184b80;
+            background: #940d0d;
         }
 
         .footer {
@@ -101,10 +97,9 @@
             }
         }
     </style>
-</head>
+{% endblock %}
 
-<body>
-
+{% block content %}
 <div class="container">
 
     <!-- We actually made it. The plasmids survived the simulation ! -->
@@ -176,6 +171,4 @@
     </div>
 
 </div>
-
-</body>
-</html>
+{% endblock %}
