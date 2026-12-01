@@ -17,9 +17,9 @@
   <tbody>
     {% for plasmid in page %}
     <tr>
-      <td>{{ plasmid.name }}</td>
+      <td><a href="{% url 'search:plasmid_detail' plasmid.pk %}">{{ plasmid.name }}</a></td>
       <td>{{ plasmid.plasmid_type }}</td>
-      <td>{% for c in plasmid.collections.all %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+      <td>{% for c in plasmid.collection_set.all %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
     </tr>
     {% endfor %}
   </tbody>
