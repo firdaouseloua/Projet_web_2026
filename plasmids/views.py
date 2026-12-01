@@ -25,7 +25,7 @@ def collection_list(request):
     collection = Collection.objects.filter(is_visible(request.user)).annotate(n_plasmid=Count("entries")).order_by("name")
     req = request.GET.get("q", "").strip()
     if req:
-        collection = collection.filter(name_icontains=req)
+        collection = collection.filter(name__icontains=req)
     page = Paginator(collection, 50).get_page(request.GET.get("page"))
 
     return render(request, "plasmids/collection_list.html", {"page": page, "q": req})
