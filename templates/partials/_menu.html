@@ -1,0 +1,19 @@
+<input type="checkbox" id="menu-toggle">
+<label for="menu-toggle" id="menu-btn" aria-label="Menu" aria-controls="side-menu">☰</label>
+
+<nav id="side-menu">
+    <li><a href="/collections/">Search for collections</a></li>
+    <li><a href="/search/">Search a plasmid</a></li>
+    <li><a href="/campaigns/">Start a simulation</a></li>
+  <hr>
+
+  {% if user.is_authenticated %}
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="menu-link">Logout</button>
+    </form>
+  {% else %}
+    <a href="{% url 'login' %}">Login</a>
+    <a href="{% url 'register' %}">Register</a>
+  {% endif %}
+</nav>
