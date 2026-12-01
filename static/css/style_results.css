@@ -1,0 +1,87 @@
+
+
+.container form {
+  background: #fff;
+  max-width: 520px;
+  margin: 0 auto 2rem;
+  padding: 2rem;
+  border-radius: 12px;
+  border-top: 5px solid var(--burgundy);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  text-align: left;
+}
+
+.container form p {
+  margin: 0 0 1.2rem;
+}
+
+.container form label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.container form input[type="text"],
+.container form select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.6rem;
+  font: inherit;
+  background: #faf5f4;
+  border: 1px solid #d3b8bd;
+  border-radius: 8px;
+}
+
+.container form button {
+  display: block;
+  width: 100%;
+  padding: 0.8rem;
+  background: var(--burgundy);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.container form button:hover {
+  background: #a3002a;
+}
+
+.container form + p {
+  color: #5b6577;
+}
+
+.container table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  text-align: left;
+}
+
+.container th {
+  background: var(--burgundy);
+  color: #fff;
+  padding: 0.7rem 1rem;
+}
+
+.container td {
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid #eee;
+}
+
+.container tr:hover td {
+  background: #faf5f4;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}

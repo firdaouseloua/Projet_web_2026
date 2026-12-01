@@ -94,7 +94,7 @@ a { color: var(--burgundy); }
 #side-menu a:hover,
 #side-menu .menu-link:hover { background: #c3a6ad; border-radius: 6px; }
 
-/* Boutons de la page d'accueil */
+/*Boutons de la page d'accueil */
 .home-buttons {
   display: flex;
   justify-content: center;

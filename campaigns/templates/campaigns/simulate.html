@@ -1,96 +1,41 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}Campaign Simulation | PlasmidForge{% endblock %}
+{% block title %}Campaign Simulation{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/style_simulation.css' %}">
+{% endblock %}
 
 {% block content %}
-<style>
-    /* even errors deserve an aesthetic */
-    :root {
-        --campaign-burgundy: #800020;
-        --campaign-orange: #C65D21;
-        --campaign-yellow: #E5B94E;
-        --campaign-brown: #654321;
-        --campaign-cream: #FFF8ED;
-    }
+<div class="sim-card">
+  <h1>Campaign Simulation</h1>
+  <p class="sim-intro">
+    Upload your files and let PlaSSSmid handle it.
+    We've suffered enough already.
+  </p>
 
-    .campaign-form {
-        max-width: 750px;
-        margin: 40px auto;
-        padding: 30px;
-        background: white;
-        border: 1px solid #E5D5C5;
-        border-radius: 12px;
-        color: var(--campaign-brown);
-        font-family: system-ui, sans-serif;
-    }
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
 
-    .campaign-form h1 {
-        color: var(--campaign-burgundy);
-    }
+    {% if form.non_field_errors %}
+      <div class="sim-errors">{{ form.non_field_errors }}</div>
+    {% endif %}
 
-    .campaign-form label {
-        display: block;
-        font-weight: 600;
-        margin-bottom: 8px;
-    }
+    {% for field in form %}
+      <div class="sim-field">
+        {{ field.label_tag }}
+        {{ field }}
+        {% if field.help_text %}
+          <small class="sim-help">{{ field.help_text }}</small>
+        {% endif %}
+        {% if field.errors %}
+          <div class="sim-errors">{{ field.errors }}</div>
+        {% endif %}
+      </div>
+    {% endfor %}
 
-    .campaign-form input {
-        width: 100%;
-        padding: 12px;
-        border: 1px solid #DDC6B3;
-        border-radius: 6px;
-        box-sizing: border-box;
-    }
-
-    .campaign-form input[type="file"]::file-selector-button {
-        background: #F3DFCF;
-        color: var(--campaign-brown);
-        border: none;
-        border-radius: 4px;
-        padding: 8px 12px;
-        margin-right: 10px;
-        cursor: pointer;
-    }
-
-    /* Errors should explain the problem, not cause another one */
-    .campaign-form .errorlist {
-        background: #FCE9DC;
-        color: #800020;
-        border-left: 4px solid var(--campaign-orange);
-        border-radius: 6px;
-        padding: 16px 20px;
-        list-style: none;
-        line-height: 1.6;
-        overflow-wrap: anywhere;
-    }
-
-    .campaign-form button[type="submit"] {
-        background: var(--campaign-burgundy);
-        color: white;
-        padding: 12px 24px;
-        border: none;
-        border-radius: 6px;
-        font-weight: bold;
-        cursor: pointer;
-    }
-
-    .campaign-form button[type="submit"]:hover {
-        background: #5C0017;
-    }
-</style>
-
-<div class="campaign-form">
-    <h1>Campaign Simulation</h1>
-
-    <p>
-        Upload your files and let PlaSSSmid handle it.
-        We've suffered enough already.
-    </p>
-
-    <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Run Simulation</button>
-    </form>
+    <button type="submit" class="btn sim-submit">Run Simulation</button>
+  </form>
 </div>
 {% endblock %}

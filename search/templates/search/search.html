@@ -1,27 +1,16 @@
 {% extends "base.html" %}
+{% load static %}
+
+{% block title %}Search Plasmids{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/style_results.css' %}">
+{% endblock %}
+
 {% block content %}
 <h1>Search Plasmids</h1>
 <form method="get" action="{% url 'search:results' %}">
   {{ form.as_p }}
   <button type="submit">Search</button>
 </form>
-
-<link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
-<style>
-  .ts-dropdown .ts-dropdown-content { max-height: 200px; }
-  #id_plasmid_type + .ts-wrapper,
-  .ts-wrapper {
-    max-width: 250px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-  .ts-dropdown {
-    max-width: 250px;
-  }
-</style>
-<script>
-  new TomSelect("#id_plasmid_type", { maxOptions: null });
-</script>
-
 {% endblock %}
