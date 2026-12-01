@@ -1,9 +1,15 @@
 {% extends "base.html" %}
 {% block title %}Plasmid Collections{% endblock %}
 {% block content %}
-    <h1>Plasmid Collections</h1>
-
-    {% for collection in collections %}
+        <h1>Plasmid Collections</h1>
+    <form method="get" style="margin-bottom: 12px;">
+        <input type="search" name="q" value="{{q}}" placeholder="Search a collection">
+        <button type="submit">Search</button>
+    </form>
+    <a href="{% url 'plasmids:template_list' %}">
+            <button type="button">Go to Campaign Templates &rarr;</button>
+    </a>
+    {% for collection in page %}
         <div>
             <h2>
                 <a href="{% url 'plasmids:collection_detail' collection.pk %}">
@@ -11,8 +17,10 @@
                 </a>
             </h2>
             <p>{{ collection.description }}</p>
+            <p>{{ collection.n_plasmid }} plasmids : {% if collection.is_public %} <b>PUBLIC</b> {% else %} <b>PRIVATE</b> {% endif %}</p>
         </div>
     {% empty %}
         <p>No available collection for the moment.</p>
     {% endfor %}
+    {% include "partials/_pagination.html" %}
 {% endblock %}

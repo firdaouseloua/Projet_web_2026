@@ -6,7 +6,7 @@
 
     <h2>Plasmids collection</h2>
 
-    <table border="1">
+    <table border="1" style="margin: 1rem auto;">
         <thead>
             <tr>
                 <th>Identifiant</th>
@@ -16,18 +16,19 @@
             </tr>
         </thead>
         <tbody>
-            {% for plasmid in plasmids %}
+            {% for entry in page %}
                 <tr>
-                    <td>{{ plasmid.identifier }}</td>
-                    <td>{{ plasmid.name }}</td>
-                    <td>{{ plasmid.plasmid_type|default:"-" }}</td>
-                    <td>{{ plasmid.sequence|length }}</td>
+                    <td>{{ entry.plasmid.identifier }}</td>
+                    <td>{{ entry.plasmid.name }}</td>
+                    <td>{{ entry.plasmid.plasmid_type|default:"-" }}</td>
+                    <td>{{ entry.plasmid.sequence|length }}</td>
                 </tr>
             {% empty %}
                 <tr>
                     <td colspan="4">No plasmid in this collection.</td>
                 </tr>
             {% endfor %}
+            {% include "partials/_pagination.html" %}
         </tbody>
     </table>
 
@@ -36,4 +37,6 @@
             Back to collections
         </a>
     </p>
+    
 {% endblock %}
+
