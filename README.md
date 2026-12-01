@@ -19,8 +19,8 @@ pip install -r requirements.txt \
 python manage.py check \
 python manage.py makemigrations --check --dry-run \
 python manage.py migrate \
-python manage.py init_public_collections
-python manage.py generate_test_data
+python manage.py init_public_collections \
+python manage.py generate_test_data \
 python manage.py runserver
 
 
