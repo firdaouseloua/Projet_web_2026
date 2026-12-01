@@ -1,4 +1,39 @@
-Objectif : 
+## Membres du projet :
+- Firdaous ELOUADI
+- Klervi INIZAN
+- Franck PAN
+- Eloïse DUBOIS-DELALOGE
+
+
+## Url du projet : 
+https://github.com/firdaouseloua/Projet_web_2026
+
+
+## Commandes à éxécuter :
+git clone https://github.com/firdaouseloua/Projet_web_2026 \
+virtualenv .venv      (si besoin) \
+source .venv/bin/activate \
+sudo apt update \
+sudo apt install -y libcairo2-dev python3-dev (si problème avec pip install) \
+pip install -r requirements.txt \
+python manage.py check \
+python manage.py makemigrations --check --dry-run \
+python manage.py migrate \
+python manage.py runserver
+
+
+
+## Issues 
+
+Répartition et suivi des tâches dans issues :
+  - Label custom : Global Project, Priorité MAX, SOFT, MINIMAL
+  - Assignation de toutes les tâches aux personnes concernés
+  - Ajout de commentaire et choix d'implémentation si nécessaire
+
+-> Global Projet = Issues global comportant tous les objectifs selon la priorité
+    Filtrer par le label "Global Project" pour voir le suivi du projet !
+
+# Objectif principaux (priorité 1) : 
 - Inscription, connexion et déconnexion
 - Base de données des plasmides, collections et templates
 - Importation des collections publiques pYTK/pYS et d'un template
@@ -10,14 +45,14 @@ Objectif :
 - Export des données et plasmides produits
 - Sécurité, interface graphique, documentation et tests
 
-Options possibles : 
+# Objectifs secondaire (priorité 2) : 
 
 - Sauvegarde des collections privées pour les réutiliser.
 - Sauvegarde des fichiers de correspondance nom-identifiant.
 - Sélection d'une collection enregistrée lors d'une simulation.
 - Paramètres supplémentaires de simulation (enzymes, concentrations, amorces) si l'intégration de base fonctionne.
 
-Options (si tout est fini) :
+# Objectif facultatifs (priorité 3) :
 
 - Gestion des équipes, cheffes d'équipe et partage avancé.
 - Workflow de publication et de validation des plasmides.
