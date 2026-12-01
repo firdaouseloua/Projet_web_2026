@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Connexion - PlaSSSmid{% endblock %}
+
+{% block content %}
+<h1>Connexion</h1>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Connect</button>
+</form>
+<p>Not yet a member? <a href="{% url 'register' %}">Register</a></p>
+{% endblock %}
