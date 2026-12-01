@@ -1,19 +1,41 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}Campaign Simulation | PlasmidForge{% endblock %}
+{% block title %}Campaign Simulation{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/style_simulation.css' %}">
+{% endblock %}
 
 {% block content %}
-    <h1>Campaign Simulation</h1>
+<div class="sim-card">
+  <h1>Campaign Simulation</h1>
+  <p class="sim-intro">
+    Upload your files and let PlaSSSmid handle it.
+    We've suffered enough already.
+  </p>
 
-    <p>
-        Upload your files and let PlaSSSmid handle it.
-        We've suffered enough already.
-    </p>
-    <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
 
-        {{ form.as_p }}
+    {% if form.non_field_errors %}
+      <div class="sim-errors">{{ form.non_field_errors }}</div>
+    {% endif %}
 
-        <button type="submit">Run Simulation</button>
-    </form>
+    {% for field in form %}
+      <div class="sim-field">
+        {{ field.label_tag }}
+        {{ field }}
+        {% if field.help_text %}
+          <small class="sim-help">{{ field.help_text }}</small>
+        {% endif %}
+        {% if field.errors %}
+          <div class="sim-errors">{{ field.errors }}</div>
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    <button type="submit" class="btn sim-submit">Run Simulation</button>
+  </form>
+</div>
 {% endblock %}

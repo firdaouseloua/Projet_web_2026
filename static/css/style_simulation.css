@@ -1,0 +1,51 @@
+.sim-card {
+  background: #fff;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 2rem;
+  border-radius: 12px;
+  border-top: 5px solid var(--burgundy);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  text-align: left;
+}
+
+.sim-card h1,
+.sim-intro {
+  text-align: center;
+}
+
+.sim-card h1 {
+  color: var(--burgundy);
+}
+
+.sim-field {
+  margin-bottom: 1.2rem;
+}
+
+.sim-field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.sim-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.6rem;
+  background: #faf5f4;
+  border: 1px solid #d3b8bd;
+  border-radius: 8px;
+}
+
+.sim-submit {
+  display: block;
+  width: 100%;
+  margin-top: 1.5rem;
+  border: 0;
+  cursor: pointer;
+}
+
+.sim-errors {
+  color: #b00020;
+  font-size: 0.9rem;
+}
