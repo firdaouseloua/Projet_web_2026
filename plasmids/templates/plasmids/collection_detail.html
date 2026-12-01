@@ -20,7 +20,7 @@
                 <tr>
                     <td>{{ plasmid.identifier }}</td>
                     <td>{{ plasmid.name }}</td>
-                    <td>{{ plasmid.plasmid_type }}</td>
+                    <td>{{ plasmid.plasmid_type|default:"-" }}</td>
                     <td>{{ plasmid.sequence|length }}</td>
                 </tr>
             {% empty %}
