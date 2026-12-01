@@ -1,4 +1,5 @@
 from django.core.paginator import Paginator
+from django.http import HttpResponse
 from django.shortcuts import render, get_object_or_404
 
 from plasmids.models import Plasmid
@@ -45,3 +46,11 @@ def plasmid_detail(request, pk):
         "gc": gc,
         "lines": lines,
     })
+
+def plasmid_fasta(request, pk):
+    plasmid = get_object_or_404(Plasmid, pk=pk)
+    sequence = plasmid.sequence or ""
+    body = "\n".join(sequence[i:i + LINE_WIDTH] for i in range(0, len(sequence), LINE_WIDTH))
+    response = HttpResponse(f">{plasmid.name}\n{body}\n", content_type="text/plain")
+    response["Content-Disposition"] = f'attachment; filename="{plasmid.name}.fasta"'
+    return response
