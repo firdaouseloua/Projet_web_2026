@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="javascript:history.back()">← Retour aux résultats</a></p>
+
+<h1>{{ plasmid.name }}</h1>
+
+<dl>
+  <dt>Type</dt><dd>{{ plasmid.plasmid_type|default:"—" }}</dd>
+  <dt>Longueur</dt><dd>{{ length }} pb</dd>
+  {% if gc is not None %}<dt>Taux de GC</dt><dd>{{ gc }} %</dd>{% endif %}
+  <dt>Collection(s)</dt>
+  <dd>
+    {# Adapte "collection_set" au nom réel de la relation dans plasmids/models.py #}
+    {% for c in plasmid.collection_set.all %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}
+  </dd>
+</dl>
+
+<pre style="font-family: monospace; overflow-x: auto; background: #f6f6f6; padding: 1em;">{% for start, chunk in lines %}{{ start|stringformat:"6d" }}  {{ chunk }}
+{% empty %}Aucune séquence disponible.{% endfor %}</pre>
+{% endblock %}

@@ -62,7 +62,7 @@ def search_plasmids(cleaned_data):
     ]
     criteria = [c for c in criteria if c is not None]
 
-    queryset = Plasmid.objects.prefetch_related("entries").order_by("name")
+    queryset = Plasmid.objects.prefetch_related("entries").defer("sequence").order_by("name")
     if not criteria:
         return queryset
     return queryset.filter(combine(criteria))
