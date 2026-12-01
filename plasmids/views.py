@@ -1,31 +1,86 @@
 from django.shortcuts import render, get_object_or_404
-from .models import Collection
+from .models import Collection, CampaignTemplate
 
+from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
+
+from django.http import FileResponse, Http404
+from django.shortcuts import get_object_or_404, render
+
+from django.db.models import Count, Q
+
+# def collection_list(request):
+#     """
+#     Retrieve public collections from the database
+#     """
+#     collections = Collection.objects.filter(is_public=True)
+
+#     return render(
+#         request,
+#         "plasmids/collection_list.html",
+#         {"collections": collections},
+#     )
 
 def collection_list(request):
-    # Retrieve public collections from the database
-    collections = Collection.objects.filter(is_public=True)
+    collection = Collection.objects.filter(is_visible(request.user)).annotate(n_plasmid=Count("entries")).order_by("name")
+    req = request.GET.get("q", "").strip()
+    if req:
+        collection = collection.filter(name_icontains=req)
+    page = Paginator(collection, 50).get_page(request.GET.get("page"))
 
-    return render(
-        request,
-        "plasmids/collection_list.html",
-        {"collections": collections},
-    )
+    return render(request, "plasmids/collection_list.html", {"page": page, "q": req})
 
+# def collection_detail(request, pk):
+#     """
+#     Retrieve the selected public collection
+#     """ 
+#     collection = get_object_or_404(
+#         Collection.objects.prefetch_related("plasmids"),
+#         pk=pk,
+#         is_public=True,
+#     )
+
+#     return render(
+#         request,
+#         "plasmids/collection_detail.html",
+#         {
+#             "collection": collection,
+#             "plasmids": collection.plasmids.all(),
+#         },
+#     )
 
 def collection_detail(request, pk):
-    # Retrieve the selected public collection
-    collection = get_object_or_404(
-        Collection.objects.prefetch_related("plasmids"),
-        pk=pk,
-        is_public=True,
-    )
+    collection = get_object_or_404(Collection.objects.filter(is_visible(request.user)), pk=pk)
+    entries = collection.entries.select_related("plasmid").defer("plasmid__sequence").order_by("plasmid__identifier")
+    page = Paginator(entries, 50).get_page(request.GET.get("page"))
+    return render(request,
+                  "plasmids/collection_detail.html",
+                  {"collection": collection,
+                   "page": page})
 
-    return render(
-        request,
-        "plasmids/collection_detail.html",
-        {
-            "collection": collection,
-            "plasmids": collection.plasmids.all(),
-        },
-    )
+def template_list(request):
+    template = CampaignTemplate.objects.filter(is_visible(request.user)).order_by("name")
+    req = request.GET.get("q", "").strip()
+    if req:
+        template = template.filter(name__icontains=req)
+    page = Paginator(template, 50).get_page(request.GET.get("page"))
+    return render(request, "plasmids/template_list.html", {"page":page, "q":req})
+
+def is_visible(user):
+    """
+    check visibility related to an user
+    """
+    condition = Q(is_public=True)
+    if user.is_authenticated:
+        condition |= Q(owner=user)
+    return condition
+
+@login_required
+def template_dw(request, pk):
+    template = get_object_or_404(CampaignTemplate.objects.filter(is_visible(request.user)), pk=pk)
+    if not template.file:
+        raise Http404
+    return FileResponse(template.file.open("rb"), 
+                        as_attachment=True, 
+                        filename=template.file.name.rsplit("/", 1)[-1])
+    

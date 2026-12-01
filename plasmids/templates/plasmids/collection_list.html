@@ -3,7 +3,12 @@
 {% block content %}
     <h1>Plasmid Collections</h1>
 
-    {% for collection in collections %}
+    <form method="get">
+        <input type="search" name="q" value="{{q}}" placeholder="Search a collection">
+        <button type="submit">Search</button>
+    </form>
+
+    {% for collection in page %}
         <div>
             <h2>
                 <a href="{% url 'plasmids:collection_detail' collection.pk %}">
@@ -11,8 +16,10 @@
                 </a>
             </h2>
             <p>{{ collection.description }}</p>
+            <p>{{ collection.n_plasmid }} plasmids : {% if collection.is_public %} <b>PUBLIC</b> {% else %} <b>PRIVATE</b> {% endif %}</p>
         </div>
     {% empty %}
         <p>No available collection for the moment.</p>
     {% endfor %}
+    {% include "partials/_pagination.html" %}
 {% endblock %}
