@@ -1,5 +1,8 @@
-from django import forms
+import csv
+import io
 
+from django import forms
+from openpyxl import load_workbook
 
 class CampaignForm(forms.Form):
     # The Excel file telling InSillyClo what we're trying to build
@@ -25,24 +28,127 @@ class CampaignForm(forms.Form):
         min_value=0,
     )
 
-    def clean(self):
-        cleaned_data = super().clean()
+    def clean_template(self):
+        template = self.cleaned_data["template"]
 
-        # Making sure people upload the right file types.
-        # Because apparently we can't just trust file names anymore!!!
-        expected_extensions = {
-            "template": ".xlsx",
-            "plasmids_zip": ".zip",
-            "correspondence": ".csv",
-        }
+        if not template.name.lower().endswith(".xlsx"):
+            raise forms.ValidationError(
+                "Please upload an Excel file (.xlsx)."
+            )
 
-        for field, extension in expected_extensions.items():
-            uploaded_file = cleaned_data.get(field)
+        if template.size > 10 * 1024 * 1024:
+            raise forms.ValidationError(
+                "The Excel template must not exceed 10 MB."
+            )
 
-            if uploaded_file and not uploaded_file.name.lower().endswith(extension):
-                self.add_error(
-                    field,
-                    f"Please upload a {extension} file."
+        # A file called Excel isn't necessarily Excel. Trust issues!!
+        try:
+            workbook = load_workbook(
+                template,
+                read_only=True,
+                data_only=True,
+            )
+
+            workbook.close()
+
+        except Exception:
+            raise forms.ValidationError(
+                "Invalid Excel template. Please upload a readable "
+                ".xlsx workbook."
+            )
+
+        finally:
+            template.seek(0)
+
+        return template
+
+    def clean_plasmids_zip(self):
+        archive = self.cleaned_data["plasmids_zip"]
+
+        if not archive.name.lower().endswith(".zip"):
+            raise forms.ValidationError(
+                "Please upload a ZIP archive (.zip)."
+            )
+
+        if archive.size > 50 * 1024 * 1024:
+            raise forms.ValidationError(
+                "The ZIP archive must not exceed 50 MB."
+            )
+
+        return archive
+
+    def clean_correspondence(self):
+        correspondence = self.cleaned_data["correspondence"]
+
+        if not correspondence.name.lower().endswith(".csv"):
+            raise forms.ValidationError(
+                "Please upload a CSV correspondence file."
+            )
+
+        if correspondence.size > 5 * 1024 * 1024:
+            raise forms.ValidationError(
+                "The correspondence file must not exceed 5 MB."
+            )
+
+        # Two or three columns, Please don't invent a fourth one :)
+        try:
+            content = correspondence.read().decode("utf-8-sig")
+
+            reader = csv.reader(
+                io.StringIO(content),
+                delimiter=";",
+                strict=True,
+            )
+
+            rows = [
+                row for row in reader
+                if any(value.strip() for value in row)
+            ]
+
+        except (UnicodeDecodeError, csv.Error):
+            raise forms.ValidationError(
+                "Invalid CSV file. Please upload a valid "
+                "UTF-8 correspondence table."
+            )
+
+        finally:
+            correspondence.seek(0)
+
+        if len(rows) < 2:
+            raise forms.ValidationError(
+                "The correspondence table is empty."
+            )
+
+        column_count = len(rows[0])
+
+        if column_count not in (2, 3):
+            raise forms.ValidationError(
+                "The correspondence table must contain two or "
+                "three semicolon-separated columns."
+            )
+
+        for row in rows[1:]:
+            if len(row) != column_count:
+                raise forms.ValidationError(
+                    "The correspondence table contains "
+                    "inconsistent rows."
                 )
 
-        return cleaned_data
+            if not row[0].strip() or not row[1].strip():
+                raise forms.ValidationError(
+                    "Plasmid identifiers and part names "
+                    "must not be empty."
+                )
+
+        return correspondence
+
+    def clean_concentration(self):
+        concentration = self.cleaned_data["concentration"]
+
+        # Zero concentration won't get us very far scientifically
+        if concentration <= 0:
+            raise forms.ValidationError(
+                "Plasmid concentration must be greater than zero."
+            )
+
+        return concentration
