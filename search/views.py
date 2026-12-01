@@ -1,9 +1,13 @@
 from django.core.paginator import Paginator
-from django.shortcuts import render
+from django.http import HttpResponse
+from django.shortcuts import render, get_object_or_404
+
+from plasmids.models import Plasmid
 from .filters import search_plasmids
 from .forms import PlasmidSearchForm
 
 RESULTS_PER_PAGE = 20
+LINE_WIDTH = 60
 
 
 def search(request):
@@ -27,3 +31,26 @@ def results(request):
         "total": paginator.count,
         "querystring": params.urlencode(),
     })
+
+def plasmid_detail(request, pk):
+    plasmid = get_object_or_404(Plasmid, pk=pk)
+    sequence = (plasmid.sequence or "").upper()
+    length = len(sequence)
+
+    lines = [(i + 1, sequence[i:i + LINE_WIDTH]) for i in range(0, length, LINE_WIDTH)]
+    gc = round(100 * (sequence.count("G") + sequence.count("C")) / length, 1) if length else None
+
+    return render(request, "search/plasmid_detail.html", {
+        "plasmid": plasmid,
+        "length": length,
+        "gc": gc,
+        "lines": lines,
+    })
+
+def plasmid_fasta(request, pk):
+    plasmid = get_object_or_404(Plasmid, pk=pk)
+    sequence = plasmid.sequence or ""
+    body = "\n".join(sequence[i:i + LINE_WIDTH] for i in range(0, len(sequence), LINE_WIDTH))
+    response = HttpResponse(f">{plasmid.name}\n{body}\n", content_type="text/plain")
+    response["Content-Disposition"] = f'attachment; filename="{plasmid.name}.fasta"'
+    return response
