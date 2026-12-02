@@ -1,0 +1,25 @@
+.auth-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+  max-width: 900px;
+  margin: 2rem auto;
+  text-align: left;
+}
+
+.auth-card {
+  background: #fff;
+  color: #243041;
+  border-radius: 8px;
+  padding: 1rem 1.5rem 1.5rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.auth-card h2 {
+  margin-top: 0;
+  color: var(--burgundy);
+}
+
+@media (max-width: 800px) {
+  .auth-grid { grid-template-columns: 1fr; }
+}
