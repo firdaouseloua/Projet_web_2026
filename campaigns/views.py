@@ -8,6 +8,7 @@ from django.core.cache import cache
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.utils.http import content_disposition_header
+from .collection_utils import collection_to_zip
 
 from .forms import CampaignForm
 from .runner import run_campaign
@@ -34,7 +35,7 @@ def get_campaign_results(request):
 
 def simulate_campaign(request):
     if request.method == "POST":
-        form = CampaignForm(request.POST, request.FILES)
+        form = CampaignForm(request.POST, request.FILES, user=request.user)
 
         if form.is_valid():
             try:
@@ -66,9 +67,19 @@ def simulate_campaign(request):
                     if value:
                         optional_parameters[field] = value
 
+                # Uploaded ZIP or database collection?
+                # Either way, our runner gets the same thing :)
+
+                if form.cleaned_data["plasmid_source"] == "collection":
+                    plasmids_zip = collection_to_zip(
+                        form.cleaned_data["collection"]
+                    )
+                else:
+                    plasmids_zip = form.cleaned_data["plasmids_zip"]
+
                 results = run_campaign(
                     template=form.cleaned_data["template"],
-                    plasmids_zip=form.cleaned_data["plasmids_zip"],
+                    plasmids_zip=plasmids_zip,
                     correspondence=form.cleaned_data["correspondence"],
                     concentration=form.cleaned_data["concentration"],
                     **optional_parameters,
@@ -105,7 +116,7 @@ def simulate_campaign(request):
                 )
 
     else:
-        form = CampaignForm()
+        form = CampaignForm(user =request.user)
 
     return render(
         request,

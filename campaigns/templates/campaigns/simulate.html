@@ -24,7 +24,26 @@
     <h2 class="sim-section-title">Campaign files</h2>
 
     {% include "campaigns/_form_field.html" with field=form.template %}
-        {% include "campaigns/_form_field.html" with field=form.plasmids_zip %}
+        <!-- Choose where the plasmids come from -->
+
+        <div class="sim-source-section">
+
+            {% include "campaigns/_form_field.html" with field=form.plasmid_source %}
+
+            <div id="upload-source">
+                {% include "campaigns/_form_field.html" with field=form.plasmids_zip %}
+            </div>
+
+            <div id="collection-source">
+                {% include "campaigns/_form_field.html" with field=form.collection %}
+
+                <small class="sim-help">
+                    Use GenBank files from an existing collection.
+                    No ZIP upload needed!
+                </small>
+            </div>
+
+        </div>
         {% include "campaigns/_form_field.html" with field=form.correspondence %}
         {% include "campaigns/_form_field.html" with field=form.concentration %}
 
@@ -100,4 +119,41 @@
     </form>
 
 </div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const radios = document.querySelectorAll(
+            'input[name="plasmid_source"]'
+        );
+
+        const uploadSection = document.getElementById("upload-source");
+        const collectionSection = document.getElementById("collection-source");
+
+        const zipInput = document.getElementById("id_plasmids_zip");
+        const collectionInput = document.getElementById("id_collection");
+
+        // One source at a time, please!!! The runner has suffered enough :)
+        function updateSource() {
+            const selected = document.querySelector(
+                'input[name="plasmid_source"]:checked'
+            );
+
+            const useCollection =
+                selected && selected.value === "collection";
+
+            uploadSection.hidden = useCollection;
+            collectionSection.hidden = !useCollection;
+
+            zipInput.disabled = useCollection;
+            collectionInput.disabled = !useCollection;
+        }
+
+        radios.forEach(function (radio) {
+            radio.addEventListener("change", updateSource);
+        });
+
+        updateSource();
+    });
+</script>
 {% endblock %}

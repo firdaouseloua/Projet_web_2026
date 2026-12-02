@@ -218,3 +218,58 @@
         min-height: auto;
     }
 }
+
+/* Database collections have finally joined the party */
+
+.sim-source-section {
+    background: #fcf8f6;
+    border: 1px solid #d8c3bf;
+    border-radius: 12px;
+    padding: 18px;
+    margin: 20px 0;
+}
+
+.sim-source-section input[type="radio"] {
+    width: auto;
+    margin-right: 8px;
+    accent-color: #800020;
+}
+
+#id_plasmid_source {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 12px 0 20px;
+}
+
+#id_plasmid_source label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-weight: normal;
+}
+
+.sim-source-section select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #d8c3bf;
+    border-radius: 10px;
+    background: #fff;
+    font: inherit;
+    cursor: pointer;
+}
+
+.sim-source-section select:focus {
+    outline: none;
+    border-color: #800020;
+}
+
+.sim-source-section [hidden] {
+    display: none !important;
+}
+
+.sim-source-section .sim-help {
+    font-size: 0.8rem;
+    color: #8b7770;
+}
