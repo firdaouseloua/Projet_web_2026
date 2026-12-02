@@ -720,6 +720,7 @@ class CampaignRunnerTests(SimpleTestCase):
             ]
 
             self.assertEqual(pairs, ["P1,P2", "P3,P4"])
+            self.assertEqual(command.count("--plasmid-concentration-file"),1,)
 
             for flag in (
                 "--plasmid-concentration-file",

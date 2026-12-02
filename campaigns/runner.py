@@ -140,23 +140,23 @@ def run_campaign(template, plasmids_zip, correspondence, concentration, dilution
             if value is not None:
                 command.extend([flag, str(value)])
 
-            # Individual concentrations get their own file
-            # InSillyClo handles the rest of the maths, thankfully
-            concentration_path = None
+        # Individual concentrations get their own file
+        # InSillyClo handles the rest of the maths, thankfully
+        concentration_path = None
 
-            if concentration_file is not None:
-                concentration_path = (
-                    output_dir / "input-plasmid-concentrations.csv"
-                )
+        if concentration_file is not None:
+            concentration_path = (
+                output_dir / "input-plasmid-concentrations.csv"
+            )
 
-                with concentration_path.open("wb") as file:
-                    for chunk in concentration_file.chunks():
-                        file.write(chunk)
+            with concentration_path.open("wb") as file:
+                for chunk in concentration_file.chunks():
+                    file.write(chunk)
 
-                command.extend([
-                    "--plasmid-concentration-file",
-                    str(concentration_path),
-                ])
+            command.extend([
+                "--plasmid-concentration-file",
+                str(concentration_path),
+            ])
 
         # Forward gel validation options to InSillyClo.
         # Still refusing to reinvent biology in Django :)

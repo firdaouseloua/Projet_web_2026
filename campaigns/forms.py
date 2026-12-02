@@ -4,6 +4,8 @@ import math
 
 from django import forms
 from openpyxl import load_workbook
+from django.db.models import Q
+from plasmids.models import Collection
 
 class CampaignForm(forms.Form):
     # The Excel file telling InSillyClo what we're trying to build
@@ -11,10 +13,28 @@ class CampaignForm(forms.Form):
         label="Campaign template (.xlsx)"
     )
 
-    # All our GenBank files packed together because uploading 100 files individually
-    # would be a personal attack!!
+    # Upload a ZIP or reuse a collection. Finally, fewer files to upload :)
+    plasmid_source = forms.ChoiceField(
+        label="Plasmid source",
+        choices=[
+            ("upload", "Upload a GenBank archive"),
+            ("collection", "Select an existing collection"),
+        ],
+        widget=forms.RadioSelect,
+        initial="upload",
+        required=False,
+    )
+
     plasmids_zip = forms.FileField(
-        label="Plasmid GenBank archive (.zip)"
+        label="Plasmid GenBank archive (.zip)",
+        required=False,
+    )
+
+    collection = forms.ModelChoiceField(
+        label="Plasmid collection",
+        queryset=Collection.objects.none(),
+        required=False,
+        empty_label="Select a collection",
     )
 
     # Helps InSillyClo figure out which plasmid is which
@@ -82,6 +102,22 @@ class CampaignForm(forms.Form):
         ),
     )
 
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        # Public collections for everyone, private ones for their owners
+        # No sneaky collection stealing here ablabalaba
+
+        visibility = Q(is_public=True)
+
+        if user is not None and user.is_authenticated:
+            visibility |= Q(owner=user)
+
+        self.fields["collection"].queryset = (
+            Collection.objects.filter(visibility)
+            .order_by("name", "pk")
+        )
+
     def clean_template(self):
         template = self.cleaned_data["template"]
 
@@ -118,6 +154,9 @@ class CampaignForm(forms.Form):
 
     def clean_plasmids_zip(self):
         archive = self.cleaned_data["plasmids_zip"]
+
+        if archive is None:
+            return None
 
         if not archive.name.lower().endswith(".zip"):
             raise forms.ValidationError(
@@ -209,6 +248,39 @@ class CampaignForm(forms.Form):
 
     def clean(self):
         cleaned_data = super().clean()
+
+        # One plasmid source is enough! Let's not confuse the runner
+        source = cleaned_data.get("plasmid_source") or "upload"
+        cleaned_data["plasmid_source"] = source
+
+        archive = cleaned_data.get("plasmids_zip")
+        collection = cleaned_data.get("collection")
+
+        if source == "upload":
+            if not archive and "plasmids_zip" not in self.errors:
+                self.add_error(
+                    "plasmids_zip",
+                    "Please upload a GenBank archive.",
+                )
+
+            if collection:
+                self.add_error(
+                    "collection",
+                    "Please use only one plasmid source.",
+                )
+
+        elif source == "collection":
+            if not collection and "collection" not in self.errors:
+                self.add_error(
+                    "collection",
+                    "Please select a collection.",
+                )
+
+            if archive:
+                self.add_error(
+                    "plasmids_zip",
+                    "Please use only one plasmid source.",
+                )
 
         # Some parameters can be zero! Others really shouldn't be
         for field in (
