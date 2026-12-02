@@ -25,6 +25,6 @@ urlpatterns = [
     path("collections/", include("plasmids.urls")),
     path("campaigns/", include("campaigns.urls")),
     path("search/", include("search.urls")),
-    path("tutorial/", include("tutorial.urls"))
+    path("tutorial/", include("tutorial.urls")),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 

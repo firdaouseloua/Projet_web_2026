@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Login - PlaSSSmid{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/style_registration_login.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="auth-grid">
+
+  <section class="auth-card">
+    <h2>Login</h2>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="btn" type="submit">Connect</button>
+    </form>
+  </section>
+
+  <section class="auth-card">
+    <h2>New here? Register</h2>
+    <form method="post" action="{% url 'register' %}">
+      {% csrf_token %}
+      {{ register_form.as_p }}
+      <button class="btn" type="submit">Create my account</button>
+    </form>
+  </section>
+
+</div>
+{% endblock %}
