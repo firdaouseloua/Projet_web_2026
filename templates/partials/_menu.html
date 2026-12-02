@@ -5,6 +5,7 @@
     <a class="btn" href="/collections/">Search for collections</a>
     <a class="btn" href="/search/">Search a plasmid</a>
     <a class="btn" href="/campaigns/">Start a simulation</a>
+    <a class="btn" href="/tutorial/">Tutorial</a>
 </div>
   <hr>
 
@@ -14,7 +15,6 @@
       <button type="submit" class="menu-link">Logout</button>
     </form>
   {% else %}
-    <a href="{% url 'login' %}">Login</a>
-    <a href="{% url 'register' %}">Register</a>
+    <a href="{% url 'login' %}">Login / Register</a>
   {% endif %}
 </nav>

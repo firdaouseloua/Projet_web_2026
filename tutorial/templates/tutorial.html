@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="intro">Tutorial</h1>
+
+<div class="tuto">
+
+  <section>
+    <h2><span class="cap c1">1</span> Explore the collections</h2>
+    <p>
+      Open <a href="/collections/">Search for collections</a> to browse the
+      public plasmid collections (pYTK, pYS…). You can download a collection
+      to use it in your campaigns.
+    </p>
+  </section>
+
+  <section>
+    <h2><span class="cap c2">2</span> Find a plasmid</h2>
+    <p>
+      Use <a href="/search/">Search a plasmid</a> to filter by name, type,
+      sequence motif (3 residues minimum) or restriction site (BsaI, NotI…).
+      
+    </p>
+  </section>
+
+  <section>
+    <h2><span class="cap c3">3</span> Create an account</h2>
+    <p>
+      Anyone can browse, but simulating campaigns and keeping your own
+      collections requires an account. Click <em>Register</em>, then
+      <em>Login</em>. NOT DONE YET BUT FRANCK WILL
+    </p>
+  </section>
+
+  <section>
+    <h2><span class="cap c1">4</span> Run a simulation</h2>
+    <p>Go to <a href="/campaigns/">Start a simulation</a> and provide:</p>
+    <ul>
+      <li>a filled campaign template (.xlsx),</li>
+      <li>an archive of GenBank sequences, or one of your saved collections,</li>
+      <li>a mapping file between plasmid IDs and names.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="cap c2">5</span> Read and reuse the results</h2>
+    <p>
+      The simulation gives you the dilutions to perform and the expected gels.
+      Plasmids produced can be downloaded as an archive and uploaded again in
+      a later campaign.
+    </p>
+  </section>
+
+</div>
+{% endblock %}

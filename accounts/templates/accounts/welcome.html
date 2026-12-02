@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Account created!</h1>
+<p>Welcome {{ user.first_name }}, your account is ready! 
+    Let's start with PlaSSSmid and explore the world of plasmids!   
+
+    If it's your first time here, we recommend you to check out our 
+    <a href="{% url 'tutorial:tutorial' %}">Tutorial</a> to get familiar with the platform.
+</p>
+<a class="btn" href="{% url 'home' %}">Go to home</a>
+{% endblock %}

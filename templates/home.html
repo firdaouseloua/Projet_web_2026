@@ -1,10 +1,38 @@
 {% extends "base.html" %}
 
 {% block content %}
-<p>Plasmid DataBase : collections, research and simulation of cloning with InSillyClo.</p>
-<ul>
-  <a class="btn" href="/collections/"><span class="cap c1">S</span>earch for collections</a>
-  <a class="btn" href="/search/"><span class="cap c2">S</span>earch a plasmid</a>
-  <a class="btn" href="/campaigns/"><span class="cap c3">S</span>tart a simulation</a>
-</ul>
+<p class="intro">
+  Plasmid DataBase : collections, research and simulation of cloning with InSillyClo.
+</p>
+
+<div class="home-actions">
+
+  <a class="btn btn-big" href="/collections/">
+    <span class="btn-title"><span class="cap c1">S</span>earch for collections</span>
+    <span class="btn-desc">
+      Browse the public plasmid collections (pYTK, pYS…) and, once logged in,
+      download a collection as an archive to reuse it
+      in your campaigns.
+    </span>
+  </a>
+
+  <a class="btn btn-big" href="/search/">
+    <span class="btn-title"><span class="cap c2">S</span>earch a plasmid</span>
+    <span class="btn-desc">
+      Find plasmids by name, type, sequence motif (3 residues minimum) or
+      restriction sites such as BsaI and NotI. Each result opens a detailed
+      view of the sequence.
+    </span>
+  </a>
+
+  <a class="btn btn-big" href="/campaigns/">
+    <span class="btn-title"><span class="cap c3">S</span>tart a simulation</span>
+    <span class="btn-desc">
+      Fill in a campaign template, choose your collections and name/ID
+      mappings, then let PlaSSSmid compute the dilutions and simulate the
+      control gels.
+    </span>
+  </a>
+
+</div>
 {% endblock %}

@@ -7,10 +7,8 @@ from .forms import LoginForm
 urlpatterns = [
     path("", views.home, name="home"),
     path("dashboard/", views.dashboard, name="dashboard"),
+    path("welcome/", views.welcome, name="welcome"),
     path("register/", views.register, name="register"),
-    path("login/", auth_views.LoginView.as_view(
-        template_name="login.html",
-        authentication_form=LoginForm,
-        redirect_authenticated_user=True), name="login"),
+    path("login/", views.login_register, name="login"),    
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
 ]

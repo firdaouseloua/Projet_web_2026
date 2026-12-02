@@ -38,7 +38,8 @@ INSTALLED_APPS = [
     'accounts', # authentification et expérience utilisateur
     'plasmids', # gérer les modèles biologiques et de leur stockage
     'campaigns', # intégration scientifique InSillyClo
-    'search' # exploration des plasmides
+    'search', # exploration des plasmides
+    'tutorial' # tutoriel d'utilisation
 ]
 
 MIDDLEWARE = [
