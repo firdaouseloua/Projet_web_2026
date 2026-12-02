@@ -28,6 +28,69 @@ a { color: var(--burgundy); }
   margin: 2rem 0 0;
 }
 
+/* Metro map kind of*/
+.metro {
+  position: relative;
+  display: flex;
+  list-style: none;
+  margin: 2.5rem 0 1rem;
+  padding: 0;
+}
+
+/* La ligne de métro, de la 1re à la dernière station */
+.metro::before {
+  content: "";
+  position: absolute;
+  top: 19px;
+  left: 12.5%;
+  right: 12.5%;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #fb8b24, #c5d86d, #04a777, var(--burgundy));
+}
+
+.station { flex: 1; }
+
+.station a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  text-decoration: none;
+  color: #243041;
+}
+
+.dot {
+  position: relative; /* passe au-dessus de la ligne */
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 4px solid #efe3e1; /* couleur du fond : "découpe" la ligne */
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  color: #fff;
+  box-shadow: 0 0 0 3px currentColor;
+  transition: transform 0.15s;
+}
+
+.m1 .dot { background: #fb8b24; color: #fb8b24; }
+.m2 .dot { background: #c5d86d; color: #c5d86d; }
+.m3 .dot { background: #04a777; color: #04a777; }
+.m4 .dot { background: var(--burgundy); color: var(--burgundy); }
+
+.dot { -webkit-text-fill-color: #fff; }
+.m2 .dot { -webkit-text-fill-color: #243041; }
+
+.station a:hover .dot { transform: scale(1.15); }
+
+.st-name { font-weight: 700; margin-top: 0.4rem; }
+.st-sub  { font-size: 0.8rem; color: #555; }
+
+
+
 /* Header */
 .banner {
   background: var(--burgundy);
@@ -68,6 +131,18 @@ a { color: var(--burgundy); }
 .c1 { color: #fb8b24; }
 .c2 { color: #c5d86d; }
 .c3 { color: #04a777; }
+
+.btn.btn-big.btn-wide {
+  grid-column: 1 / -1; /* the tutorial button take the length of the 3 options in home page */
+  text-align: center;
+  align-items: center;
+  background: #b10e37;
+  color: #fff;
+}
+
+.btn.btn-big.btn-wide:hover {
+  background: #800020;
+}
 
 /* Menu latéral */
 #menu-toggle {
@@ -159,3 +234,5 @@ a { color: var(--burgundy); }
   text-align: justify;
   opacity: 0.85;
 }
+
+
