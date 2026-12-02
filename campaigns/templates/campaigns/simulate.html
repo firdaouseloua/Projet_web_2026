@@ -12,7 +12,6 @@
   <h1>Campaign Simulation</h1>
   <p class="sim-intro">
     Upload your files and let PlaSSSmid handle it.
-    We've suffered enough already.
   </p>
 
   <form method="post" enctype="multipart/form-data">
@@ -22,20 +21,139 @@
       <div class="sim-errors">{{ form.non_field_errors }}</div>
     {% endif %}
 
-    {% for field in form %}
-      <div class="sim-field">
-        {{ field.label_tag }}
-        {{ field }}
-        {% if field.help_text %}
-          <small class="sim-help">{{ field.help_text }}</small>
-        {% endif %}
-        {% if field.errors %}
-          <div class="sim-errors">{{ field.errors }}</div>
-        {% endif %}
-      </div>
-    {% endfor %}
+    <h2 class="sim-section-title">Campaign files</h2>
 
-    <button type="submit" class="btn sim-submit">Run Simulation</button>
-  </form>
+    {% include "campaigns/_form_field.html" with field=form.template %}
+        <!-- Choose where the plasmids come from -->
+
+        <div class="sim-source-section">
+
+            {% include "campaigns/_form_field.html" with field=form.plasmid_source %}
+
+            <div id="upload-source">
+                {% include "campaigns/_form_field.html" with field=form.plasmids_zip %}
+            </div>
+
+            <div id="collection-source">
+                {% include "campaigns/_form_field.html" with field=form.collection %}
+
+                <small class="sim-help">
+                    Use GenBank files from an existing collection.
+                    No ZIP upload needed!
+                </small>
+            </div>
+
+        </div>
+        {% include "campaigns/_form_field.html" with field=form.correspondence %}
+        {% include "campaigns/_form_field.html" with field=form.concentration %}
+
+        <details class="sim-advanced"
+                {% if form.errors %}open{% endif %}>
+
+            <summary>
+                Advanced simulation settings
+                <small>Optional parameters</small>
+            </summary>
+
+            <div class="sim-advanced-content">
+
+                <p class="sim-help">
+                    Leave fields empty to use InSillyClo defaults.
+                </p>
+
+                <!-- Section 1: Dilution -->
+
+                <section class="sim-option-section">
+
+                    <h3 class="sim-section-title">
+                        01 · Dilution parameters
+                    </h3>
+
+                    <div class="sim-parameter-grid">
+
+                        {% include "campaigns/_form_field.html" with field=form.output_volume %}
+                        {% include "campaigns/_form_field.html" with field=form.enzyme_buffer_volume %}
+                        {% include "campaigns/_form_field.html" with field=form.minimal_tip_volume %}
+                        {% include "campaigns/_form_field.html" with field=form.minimal_remaining_well_volume %}
+                        {% include "campaigns/_form_field.html" with field=form.dilution_tip_volume %}
+                        {% include "campaigns/_form_field.html" with field=form.output_concentration %}
+
+                    </div>
+
+                </section>
+
+                <!-- Section 2: Individual concentrations -->
+
+                <section class="sim-option-section">
+
+                    <h3 class="sim-section-title">
+                        02 · Individual plasmid concentrations
+                    </h3>
+
+                    {% include "campaigns/_form_field.html" with field=form.concentration_file %}
+
+                </section>
+
+                <!-- Section 3: Gel and PCR -->
+
+                <section class="sim-option-section">
+
+                    <h3 class="sim-section-title">
+                        03 · Gel simulation &amp; PCR validation
+                    </h3>
+
+                    {% include "campaigns/_form_field.html" with field=form.restriction_enzyme %}
+                    {% include "campaigns/_form_field.html" with field=form.primers_file %}
+                    {% include "campaigns/_form_field.html" with field=form.primer_pairs %}
+
+                </section>
+
+            </div>
+
+        </details>
+
+        <button type="submit" class="btn sim-submit">
+            Run Simulation
+        </button>
+
+    </form>
+
 </div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const radios = document.querySelectorAll(
+            'input[name="plasmid_source"]'
+        );
+
+        const uploadSection = document.getElementById("upload-source");
+        const collectionSection = document.getElementById("collection-source");
+
+        const zipInput = document.getElementById("id_plasmids_zip");
+        const collectionInput = document.getElementById("id_collection");
+
+        // One source at a time, please!!! The runner has suffered enough :)
+        function updateSource() {
+            const selected = document.querySelector(
+                'input[name="plasmid_source"]:checked'
+            );
+
+            const useCollection =
+                selected && selected.value === "collection";
+
+            uploadSection.hidden = useCollection;
+            collectionSection.hidden = !useCollection;
+
+            zipInput.disabled = useCollection;
+            collectionInput.disabled = !useCollection;
+        }
+
+        radios.forEach(function (radio) {
+            radio.addEventListener("change", updateSource);
+        });
+
+        updateSource();
+    });
+</script>
 {% endblock %}

@@ -231,6 +231,227 @@ class CampaignFormTests(SimpleTestCase):
         self.assertFalse(form.is_valid())
         self.assertIn("5 MB", str(form.errors["correspondence"]))
 
+    def test_empty_dilution_parameters(self):
+        form = self.make_form()
+
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.get_dilution_parameters(), {})
+
+    def test_valid_dilution_parameters(self):
+        base = self.make_form()
+
+        form = CampaignForm(
+            data={
+                **base.data,
+                "output_volume": "10",
+                "minimal_tip_volume": "0",
+            },
+            files=base.files,
+        )
+
+        self.assertTrue(form.is_valid(), form.errors)
+
+        self.assertEqual(
+            form.get_dilution_parameters(),
+            {
+                "output_volume": 10.0,
+                "minimal_tip_volume": 0.0,
+            },
+        )
+
+    def test_zero_output_volume(self):
+        base = self.make_form()
+
+        form = CampaignForm(
+            data={
+                **base.data,
+                "output_volume": "0",
+            },
+            files=base.files,
+        )
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("output_volume", form.errors)
+
+    def test_negative_dilution_parameter(self):
+        base = self.make_form()
+
+        form = CampaignForm(
+            data={
+                **base.data,
+                "minimal_tip_volume": "-1",
+            },
+            files=base.files,
+        )
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("minimal_tip_volume", form.errors)
+
+    def test_valid_concentration_file(self):
+        base = self.make_form()
+
+        form = CampaignForm(
+            data=base.data,
+            files={
+                **base.files,
+                "concentration_file": SimpleUploadedFile(
+                    "concentrations.csv",
+                    b"pID;Mass Concentration\nexample;100\n",
+                ),
+            },
+        )
+
+        self.assertTrue(form.is_valid(), form.errors)
+
+    def test_missing_individual_concentration(self):
+        base = self.make_form()
+
+        form = CampaignForm(
+            data=base.data,
+            files={
+                **base.files,
+                "concentration_file": SimpleUploadedFile(
+                    "concentrations.csv",
+                    b"pID;Mass Concentration\nexample;\n",
+                ),
+            },
+        )
+
+        self.assertTrue(form.is_valid(), form.errors)
+
+    def test_invalid_individual_concentration(self):
+        base = self.make_form()
+
+        form = CampaignForm(
+            data=base.data,
+            files={
+                **base.files,
+                "concentration_file": SimpleUploadedFile(
+                    "concentrations.csv",
+                    b"pID;Mass Concentration\nexample;-5\n",
+                ),
+            },
+        )
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("concentration_file", form.errors)
+
+    def test_empty_gel_parameters(self):
+        form = self.make_form()
+
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(
+            form.cleaned_data["restriction_enzyme"], ""
+        )
+        self.assertEqual(
+            form.cleaned_data["primer_pairs"], []
+        )
+        self.assertIsNone(
+            form.cleaned_data["primers_file"]
+        )
+
+    def test_valid_restriction_enzyme_format(self):
+        base = self.make_form()
+
+        form = CampaignForm(
+            data={
+                **base.data,
+                "restriction_enzyme": "BsmBI",
+            },
+            files=base.files,
+        )
+
+        self.assertTrue(form.is_valid(), form.errors)
+
+    def test_invalid_restriction_enzyme_format(self):
+        base = self.make_form()
+
+        form = CampaignForm(
+            data={
+                **base.data,
+                "restriction_enzyme": "Invalid enzyme!",
+            },
+            files=base.files,
+        )
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("restriction_enzyme", form.errors)
+
+    def test_primer_pairs_without_file(self):
+        base = self.make_form()
+
+        form = CampaignForm(
+            data={
+                **base.data,
+                "primer_pairs": "P1,P2",
+            },
+            files=base.files,
+        )
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("primers_file", form.errors)
+
+    def test_invalid_primer_pair(self):
+        base = self.make_form()
+
+        form = CampaignForm(
+            data={
+                **base.data,
+                "primer_pairs": "P1,P2,P3",
+            },
+            files=base.files,
+        )
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("primer_pairs", form.errors)
+
+    def test_invalid_primers_file(self):
+        base = self.make_form()
+
+        form = CampaignForm(
+            data=base.data,
+            files={
+                **base.files,
+                "primers_file": SimpleUploadedFile(
+                    "primers.csv",
+                    b"wrong;header\nP1;example\n",
+                ),
+            },
+        )
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("primers_file", form.errors)
+
+    def test_valid_primer_pairs_with_file(self):
+        base = self.make_form()
+
+        form = CampaignForm(
+            data={
+                **base.data,
+                "primer_pairs": "P1,P2\nP3,P4",
+            },
+            files={
+                **base.files,
+                "primers_file": SimpleUploadedFile(
+                    "primers.csv",
+                    b"primerId;sequence\n"
+                    b"P1;ATGC\n"
+                    b"P2;CGTA\n"
+                    b"P3;GCTA\n"
+                    b"P4;TACG\n",
+                ),
+            },
+        )
+
+        self.assertTrue(form.is_valid(), form.errors)
+
+        self.assertEqual(
+            form.cleaned_data["primer_pairs"],
+            ["P1,P2", "P3,P4"],
+        )
+
+
+
 class CampaignRunnerTests(SimpleTestCase):
 
     def make_archive(self, files):
@@ -463,6 +684,104 @@ class CampaignRunnerTests(SimpleTestCase):
         self.assertNotIn("Traceback", message)
         self.assertNotIn("/private/internal/path.py", message)
 
+    def test_optional_cli_parameters(self):
+        import io
+        import zipfile
+
+        from pathlib import Path
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        from campaigns.runner import run_campaign
+
+        archive = self.make_archive({
+            "example.gb": b"Fake GenBank content",
+        })
+
+        # Fake the CLI, not the arguments we want to test :)
+        def fake_run(command, **kwargs):
+            expected_parameters = {
+                "--output-plasmid-expected-volume": "10.0",
+                "--minimal-tip-volume": "0.0",
+                "--restriction-enzyme-gel": "NotI",
+            }
+
+            for flag, value in expected_parameters.items():
+                self.assertIn(flag, command)
+                self.assertEqual(
+                    command[command.index(flag) + 1],
+                    value,
+                )
+
+            pairs = [
+                command[i + 1]
+                for i, arg in enumerate(command)
+                if arg == "--primer-pair"
+            ]
+
+            self.assertEqual(pairs, ["P1,P2", "P3,P4"])
+            self.assertEqual(command.count("--plasmid-concentration-file"),1,)
+
+            for flag in (
+                "--plasmid-concentration-file",
+                "--primers-file",
+            ):
+                self.assertIn(flag, command)
+
+                path = Path(command[command.index(flag) + 1])
+
+                self.assertTrue(path.is_file())
+
+            output_dir = Path(
+                command[command.index("--output-dir") + 1]
+            )
+
+            (output_dir / "result.gb").write_text(
+                "Fake generated plasmid"
+            )
+
+            return SimpleNamespace(
+                returncode=0,
+                stdout="",
+                stderr="",
+            )
+
+        with patch(
+            "campaigns.runner.subprocess.run",
+            side_effect=fake_run,
+        ):
+            results = run_campaign(
+                template=SimpleUploadedFile(
+                    "campaign.xlsx", b"test"
+                ),
+                plasmids_zip=archive,
+                correspondence=SimpleUploadedFile(
+                    "mapping.csv", b"test"
+                ),
+                concentration=200,
+                dilution_parameters={
+                    "output_volume": 10.0,
+                    "minimal_tip_volume": 0.0,
+                },
+                concentration_file=SimpleUploadedFile(
+                    "concentrations.csv",
+                    b"pID;Mass Concentration\nexample;100\n",
+                ),
+                restriction_enzyme="NotI",
+                primers_file=SimpleUploadedFile(
+                    "primers.csv",
+                    b"primerId;sequence\nP1;ATGC\n",
+                ),
+                primer_pairs=["P1,P2", "P3,P4"],
+            )
+
+        with zipfile.ZipFile(io.BytesIO(results)) as result:
+            self.assertIn("result.gb", result.namelist())
+            self.assertIn(
+                "input-plasmid-concentrations.csv",
+                result.namelist(),
+            )
+
 class CampaignErrorTests(SimpleTestCase):
 
     def test_missing_sequence_message(self):
@@ -513,6 +832,8 @@ class CampaignErrorTests(SimpleTestCase):
             "A required plasmid sequence could not be found",
             message,
         )
+
+
 
 class CampaignViewTests(TestCase):
 

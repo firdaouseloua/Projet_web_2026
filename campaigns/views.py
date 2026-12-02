@@ -8,6 +8,7 @@ from django.core.cache import cache
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.utils.http import content_disposition_header
+from .collection_utils import collection_to_zip
 
 from .forms import CampaignForm
 from .runner import run_campaign
@@ -18,7 +19,7 @@ RESULT_LIFETIME = 15 * 60  # 15 minutes, then the results disappear :)
 
 def get_campaign_results(request):
     # The session tells us which simulation belongs to this user
-    # We don't want people downloading each other's plasmids hihihi 
+    # We don't want people downloading each other's plasmids hihihi
     token = request.session.get("campaign_result_token")
 
     if not token:
@@ -34,16 +35,54 @@ def get_campaign_results(request):
 
 def simulate_campaign(request):
     if request.method == "POST":
-        form = CampaignForm(request.POST, request.FILES)
+        form = CampaignForm(request.POST, request.FILES, user=request.user)
 
         if form.is_valid():
             try:
-                # Here we go again. Let InSillyClo do the science!!
+                optional_parameters = {}
+
+                dilution_parameters = form.get_dilution_parameters()
+
+                if dilution_parameters:
+                    optional_parameters["dilution_parameters"] = (
+                        dilution_parameters
+                    )
+
+                concentration_file = form.cleaned_data.get(
+                    "concentration_file"
+                )
+
+                if concentration_file is not None:
+                    optional_parameters["concentration_file"] = (
+                        concentration_file
+                    )
+
+                for field in (
+                    "restriction_enzyme",
+                    "primers_file",
+                    "primer_pairs",
+                ):
+                    value = form.cleaned_data.get(field)
+
+                    if value:
+                        optional_parameters[field] = value
+
+                # Uploaded ZIP or database collection?
+                # Either way, our runner gets the same thing :)
+
+                if form.cleaned_data["plasmid_source"] == "collection":
+                    plasmids_zip = collection_to_zip(
+                        form.cleaned_data["collection"]
+                    )
+                else:
+                    plasmids_zip = form.cleaned_data["plasmids_zip"]
+
                 results = run_campaign(
                     template=form.cleaned_data["template"],
-                    plasmids_zip=form.cleaned_data["plasmids_zip"],
+                    plasmids_zip=plasmids_zip,
                     correspondence=form.cleaned_data["correspondence"],
                     concentration=form.cleaned_data["concentration"],
+                    **optional_parameters,
                 )
 
                 # Keep the results temporarily so the user can download them
@@ -77,7 +116,7 @@ def simulate_campaign(request):
                 )
 
     else:
-        form = CampaignForm()
+        form = CampaignForm(user =request.user)
 
     return render(
         request,
@@ -97,7 +136,7 @@ def campaign_result(request):
     except zipfile.BadZipFile as error:
         raise Http404("Invalid results archive.") from error
 
-    # Only show the generated GenBank files in the plasmid list 
+    # Only show the generated GenBank files in the plasmid list
     plasmids = sorted([
         name for name in files
         if re.fullmatch(r"[A-Za-z0-9_-]+\.gb", name, re.IGNORECASE)
