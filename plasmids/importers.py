@@ -46,6 +46,7 @@ def read_genbank(filepath):
         "identifier": Path(filepath).stem,  
         "name": record.name,
         "sequence": str(record.seq),
+        "genbank": Path(filepath).read_text(encoding="utf-8"),
     }
     return plasmid_data
     
@@ -70,7 +71,7 @@ def import_collection(folder_path, name, mapper=None, owner=None, is_public=True
         mapped_name, ptype = mapper.get(id, ("", ""))
         final_name = mapped_name or real_name or id
         #new_plasmid, _ = Plasmid.objects.get_or_create(identifier=id, sequence=seq, defaults={"name": final_name, "plasmid_type": ptype})
-        new_plasmid, _ = Plasmid.objects.update_or_create(identifier=id, sequence=seq, defaults={"name": final_name, "plasmid_type": ptype})
+        new_plasmid, _ = Plasmid.objects.update_or_create(identifier=id, sequence=seq, defaults={"name": final_name, "plasmid_type": ptype, "genbank": plasmid["genbank"]})
         CollectionPlasmid.objects.get_or_create(collection=collection, plasmid=new_plasmid, defaults={"filename": plasmid["identifier"]})
     return collection
 

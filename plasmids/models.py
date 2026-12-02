@@ -6,6 +6,7 @@ class Plasmid(models.Model):
     name = models.CharField(max_length=255)
     sequence = models.TextField()  # plasmid nucleotide sequence
     plasmid_type = models.CharField(max_length=255, blank=True)   # plasmid type 
+    genbank = models.TextField(blank=True)  # full genbank file
     
     # shows the name instead in the Django admin interface
     def __str__(self):
