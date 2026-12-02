@@ -42,7 +42,8 @@ def format_simulation_error(stderr, stdout=""):
         "Please check that your input files are valid and compatible."
     )
 
-def run_campaign(template, plasmids_zip, correspondence, concentration):
+def run_campaign(template, plasmids_zip, correspondence, concentration, dilution_parameters=None, concentration_file=None,
+    restriction_enzyme= None, primers_file = None, primer_pairs = None ):
     # Everyone gets their own workspace. No plasmid roommate drama!
     with tempfile.TemporaryDirectory() as temp:
         workdir = Path(temp)
@@ -99,7 +100,7 @@ def run_campaign(template, plasmids_zip, correspondence, concentration):
         except zipfile.BadZipFile as exc:
             raise ValueError("Invalid ZIP archive.") from exc
 
-        # The science is InSillyClo's job. We just handle the paperwork :)
+        # The science is InSillyClo's job! We just handle the paperwork :)
         command = [
             "insillyclo",
             "--fail-on-error",
@@ -110,6 +111,78 @@ def run_campaign(template, plasmids_zip, correspondence, concentration):
             "--default-mass-concentration", str(concentration),
             "--output-dir", str(output_dir),
         ]
+
+        # Translate Django field names into actual InSillyClo arguments
+        # No scientific calculations on our side, as promised :)
+        parameter_flags = {
+            "output_volume":
+                "--output-plasmid-expected-volume",
+
+            "enzyme_buffer_volume":
+                "--enzyme-and-buffer-volume",
+
+            "minimal_tip_volume":
+                "--minimal-tip-volume",
+
+            "minimal_remaining_well_volume":
+                "--10x-minimal-remaining-well-volume",
+
+            "dilution_tip_volume":
+                "--10x-tip-volume",
+
+            "output_concentration":
+                "--concentration-of-input-plasmid-in-output",
+        }
+
+        for field, flag in parameter_flags.items():
+            value = (dilution_parameters or {}).get(field)
+
+            if value is not None:
+                command.extend([flag, str(value)])
+
+            # Individual concentrations get their own file
+            # InSillyClo handles the rest of the maths, thankfully
+            concentration_path = None
+
+            if concentration_file is not None:
+                concentration_path = (
+                    output_dir / "input-plasmid-concentrations.csv"
+                )
+
+                with concentration_path.open("wb") as file:
+                    for chunk in concentration_file.chunks():
+                        file.write(chunk)
+
+                command.extend([
+                    "--plasmid-concentration-file",
+                    str(concentration_path),
+                ])
+
+        # Forward gel validation options to InSillyClo.
+        # Still refusing to reinvent biology in Django :)
+        if restriction_enzyme:
+            command.extend([
+                "--restriction-enzyme-gel",
+                restriction_enzyme,
+            ])
+
+        if primers_file is not None:
+            primers_path = workdir / "primers.csv"
+
+            with primers_path.open("wb") as file:
+                for chunk in primers_file.chunks():
+                    file.write(chunk)
+
+            command.extend([
+                "--primers-file",
+                str(primers_path),
+            ])
+
+        for pair in primer_pairs or []:
+            command.extend([
+                "--primer-pair",
+                pair,
+            ])
 
         # Collect logs because debugging without errors is a nightmare :(
         try:
@@ -134,7 +207,7 @@ def run_campaign(template, plasmids_zip, correspondence, concentration):
         generated_files = list(output_dir.rglob("*"))
         generated_files = [f for f in generated_files if f.is_file()]
 
-        if not generated_files:
+        if not any(file != concentration_path for file in generated_files):
             raise RuntimeError("Simulation produced no output files.")
 
         # Package everything before TemporaryDirectory deletes it
