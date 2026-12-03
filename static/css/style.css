@@ -104,6 +104,7 @@ a { color: var(--burgundy); }
 .banner .brand {
   display: block;
   color: white;
+  font-family: cursive, "Brush Script MT", sans-serif;
   text-decoration: none;
   font-size: 2.5rem;
   font-weight: bold;
@@ -136,22 +137,49 @@ a { color: var(--burgundy); }
   align-items: center;
   gap: 0.75rem;
 }
-
-.account-link {
-  display: block;
+.account-link,
+button.account-link {
+  -webkit-appearance: none;
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+  outline: none;
+  cursor: pointer;
+  color: #fff;
   width: 36px;
   height: 36px;
-  color: #fff;
-  transition: transform 0.15s, color 0.15s;
+  display: block;
 }
 
-.account-link:hover {
+.account-link:hover,
+button.account-link:hover {
+  background: none;
   color: #c5d86d;
   transform: scale(1.1);
 }
 
+.account-link svg {
+  display: block;   /* supprime l'espace sous le SVG pour que bouton login et logout au meme niveau*/
+  width: 100%;
+  height: 100%;
+}
+
+.account form {
+  margin: 0;
+  display: flex;
+}
+
+.account-link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
 /* Lettres colorées (titre et boutons) */
-.cap { font-weight: 800; line-height: 1; }
+.cap { font-weight: 800; line-height: 1;font-family: cursive, "Brush Script MT", sans-serif; }
 .btn .cap { font-size: 1.5em; }
 .c1 { color: #fb8b24; }
 .c2 { color: #c5d86d; }
@@ -161,6 +189,7 @@ a { color: var(--burgundy); }
   grid-column: 1 / -1; /* the tutorial button take the length of the 3 options in home page */
   text-align: center;
   align-items: center;
+  font-family: cursive, "Brush Script MT", sans-serif;
   background: #b10e37;
   color: #fff;
 }
@@ -263,5 +292,6 @@ a { color: var(--burgundy); }
   text-align: justify;
   opacity: 0.85;
 }
+
 
 

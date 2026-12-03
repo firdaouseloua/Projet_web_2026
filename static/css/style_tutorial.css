@@ -1,0 +1,74 @@
+/* 1 bloc par étape */
+.tuto {
+  max-width: 800px;
+  margin: 2rem auto;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.tuto section {
+  background: #fff;
+  border-radius: 10px;
+  border-left: 8px solid var(--step, var(--burgundy));
+  padding: 1rem 1.5rem 1.2rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.tuto section:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+}
+
+/* Une couleur de bandeau par étape, reprise des lettres du logo */
+.tuto section:nth-child(3n+1) { --step: #fb8b24; }
+.tuto section:nth-child(3n+2) { --step: #c5d86d; }
+.tuto section:nth-child(3n)   { --step: #04a777; }
+
+.tuto h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 0.6rem;
+  font-size: 1.3rem;
+  color: var(--burgundy);
+}
+
+/* Le chiffre devient un badge rond */
+.tuto h2 .cap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--step);
+  color: #fff;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.tuto p,
+.tuto li {
+  color: #243041;
+  line-height: 1.6;
+  margin: 0.4rem 0;
+}
+
+.page-title {
+  font-size: 2rem;
+  font-weight: 800;
+  text-align: center;
+  color: var(--burgundy);
+  margin: 2rem 0 0.5rem;
+  letter-spacing: 0.03em;
+}
+
+.page-subtitle {
+  text-align: center;
+  color: #6b5b57;
+  font-size: 1.1rem;
+  margin: 0 0 1rem;
+}
