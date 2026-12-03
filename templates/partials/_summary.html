@@ -1,0 +1,32 @@
+{% with page=request.resolver_match.url_name %}
+<nav class="summary" aria-label="Tutorial steps">
+  <ol>
+    <li class="t1">
+      <a href="{% url 'tutorial:step1' %}" {% if page == "step1" %}aria-current="page"{% endif %}>
+        <span class="summary-dot">1</span><span>Explore the collections</span>
+      </a>
+    </li>
+    <li class="t2">
+      <a href="{% url 'tutorial:step2' %}" {% if page == "step2" %}aria-current="page"{% endif %}>
+        <span class="summary-dot">2</span><span>Find a plasmid</span>
+      </a>
+    </li>
+    <li class="t3">
+      <a href="{% url 'tutorial:step3' %}" {% if page == "step3" %}aria-current="page"{% endif %}>
+        <span class="summary-dot">3</span><span>Read and reuse the results</span>
+      </a>
+    </li>
+    <li class="t4">
+      <a href="{% url 'tutorial:step4' %}" {% if page == "step4" %}aria-current="page"{% endif %}>
+        <span class="summary-dot">4</span><span>Run a simulation</span>
+      </a>
+    </li>
+    <li class="t5">
+      <a href="{% url 'tutorial:step5' %}" {% if page == "step5" %}aria-current="page"{% endif %}>
+        <span class="summary-dot" style="font-size:1.5rem;">&infin;</span><span>Create an account</span>
+      </a>
+    </li>
+  </ol>
+  <a class="summary-back" href="{% url 'tutorial:tutorial' %}">← Back to tutorial</a>
+</nav>
+{% endwith %}

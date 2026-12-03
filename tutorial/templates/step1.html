@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/style_tutorial.css' %}">
+{% endblock %}
+
+{% block content %}
+{% include "partials/_summary.html" %}
+<h1 class="page-title">Step 1 - Explore the collections</h1>
+<p class="page-subtitle">Learn how to navigate and search the plasmid collections</p>
+{% include "partials/_nav_steps.html" %}
+{% endblock %}
