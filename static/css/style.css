@@ -13,7 +13,7 @@ body {
 a { color: var(--burgundy); }
 
 .container {
-  max-width: 850px;
+  max-width: 1100px;
   margin: 40px auto;
   padding: 0 20px;
   text-align: center;
@@ -28,8 +28,71 @@ a { color: var(--burgundy); }
   margin: 2rem 0 0;
 }
 
+/* Metro map kind of*/
+.metro {
+  position: relative;
+  display: flex;
+  list-style: none;
+  margin: 2.5rem 0 1rem;
+  padding: 0;
+}
+
+/* La ligne de métro, de la 1re à la dernière station */
+.metro::before {
+  content: "";
+  position: absolute;
+  top: 19px;
+  left: 12.5%;
+  right: 12.5%;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #fb8b24, #c5d86d, #04a777, var(--burgundy));
+}
+
+.station { flex: 1; }
+
+.station a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  text-decoration: none;
+  color: #243041;
+}
+
+.dot {
+  position: relative; /* passe au-dessus de la ligne */
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 4px solid #efe3e1;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  color: #fff;
+  box-shadow: 0 0 0 3px currentColor;
+  transition: transform 0.15s;
+}
+
+.m1 .dot { background: #fb8b24; color: #fb8b24; }
+.m2 .dot { background: #c5d86d; color: #c5d86d; }
+.m3 .dot { background: #04a777; color: #04a777; }
+.m4 .dot { background: var(--burgundy); color: var(--burgundy); }
+
+.dot { -webkit-text-fill-color: #fff; }
+.m2 .dot { -webkit-text-fill-color: #243041; }
+
+.station a:hover .dot { transform: scale(1.15); }
+
+.st-name { font-weight: 700; margin-top: 0.4rem; }
+.st-sub  { font-size: 0.8rem; color: #555; }
+
+
 /* Header */
 .banner {
+  position: relative;
   background: var(--burgundy);
   color: white;
   text-align: center;
@@ -37,9 +100,11 @@ a { color: var(--burgundy); }
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
+
 .banner .brand {
   display: block;
   color: white;
+  font-family: cursive, "Brush Script MT", sans-serif;
   text-decoration: none;
   font-size: 2.5rem;
   font-weight: bold;
@@ -62,12 +127,76 @@ a { color: var(--burgundy); }
 .banner nav a:hover,
 .banner nav button:hover { text-decoration: underline; }
 
+/* Login button on the side */
+.account {
+  position: absolute;
+  right: 1.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.account-link,
+button.account-link {
+  -webkit-appearance: none;
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+  outline: none;
+  cursor: pointer;
+  color: #fff;
+  width: 36px;
+  height: 36px;
+  display: block;
+}
+
+.account-link:hover,
+button.account-link:hover {
+  background: none;
+  color: #c5d86d;
+  transform: scale(1.1);
+}
+
+.account-link svg {
+  display: block;   /* supprime l'espace sous le SVG pour que bouton login et logout au meme niveau*/
+  width: 100%;
+  height: 100%;
+}
+
+.account form {
+  margin: 0;
+  display: flex;
+}
+
+.account-link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
 /* Lettres colorées (titre et boutons) */
-.cap { font-weight: 800; line-height: 1; }
+.cap { font-weight: 800; line-height: 1;font-family: cursive, "Brush Script MT", sans-serif; }
 .btn .cap { font-size: 1.5em; }
 .c1 { color: #fb8b24; }
 .c2 { color: #c5d86d; }
 .c3 { color: #04a777; }
+
+.btn.btn-big.btn-wide {
+  grid-column: 1 / -1; /* the tutorial button take the length of the 3 options in home page */
+  text-align: center;
+  align-items: center;
+  font-family: cursive, "Brush Script MT", sans-serif;
+  background: #b10e37;
+  color: #fff;
+}
+
+.btn.btn-big.btn-wide:hover {
+  background: #800020;
+}
 
 /* Menu latéral */
 #menu-toggle {
@@ -76,10 +205,11 @@ a { color: var(--burgundy); }
 }
 
 #menu-btn {
-  position: fixed; top: 12px; left: 12px; z-index: 1001;
-  font-size: 24px; background: none; border: 0; cursor: pointer;
+  position: absolute; top: 2.7rem; left: 1.5rem; z-index: 1001;
+  font-size: 24px; background: none; border: 0; cursor: pointer;transform: translateY(-50%);
   color: #04a777;
 }
+
 #menu-toggle:focus-visible + #menu-btn {
   outline: 2px solid currentColor; outline-offset: 4px;
 }
@@ -104,7 +234,6 @@ a { color: var(--burgundy); }
 #side-menu .menu-link:hover { background: #c3a6ad; border-radius: 6px; }
 
 /*Boutons de la page d'accueil */
-/* Boutons de la page d'accueil */
 .btn {
   display: inline-block;
   padding: 0.8rem 1.6rem;
@@ -118,10 +247,14 @@ a { color: var(--burgundy); }
 }
 
 .btn:hover {
-  background: #a3002a;
+  background: var(--hover, #a3002a);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
   transform: translateY(-2px);
 }
+
+.btn-simulation { --hover: #fb6424; }
+.btn-collections { --hover: #7a8f1e; }
+.btn-search  { --hover: #037a58; }
 
 .btn:active {
   transform: translateY(0);
@@ -159,3 +292,6 @@ a { color: var(--burgundy); }
   text-align: justify;
   opacity: 0.85;
 }
+
+
+

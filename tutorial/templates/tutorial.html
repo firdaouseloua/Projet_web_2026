@@ -1,7 +1,13 @@
 {% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/style_tutorial.css' %}">
+{% endblock %}
 
 {% block content %}
-<h1 class="intro">Tutorial</h1>
+<h1 class="page-title" >Tutorial</h1>
+<p class="page-subtitle">5 steps to go from a plasmid collection to your first simulated gel</p>
 
 <div class="tuto">
 
@@ -27,8 +33,9 @@
     <h2><span class="cap c3">3</span> Create an account</h2>
     <p>
       Anyone can browse, but simulating campaigns and keeping your own
-      collections requires an account. Click <em>Register</em>, then
-      <em>Login</em>. NOT DONE YET BUT FRANCK WILL
+      collections requires an account. Click on the stick man on your 
+      top right to create one. You can then save your collections and 
+      reuse them in campaigns!
     </p>
   </section>
 
