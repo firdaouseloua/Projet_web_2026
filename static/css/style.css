@@ -13,7 +13,7 @@ body {
 a { color: var(--burgundy); }
 
 .container {
-  max-width: 850px;
+  max-width: 1100px;
   margin: 40px auto;
   padding: 0 20px;
   text-align: center;
@@ -65,7 +65,7 @@ a { color: var(--burgundy); }
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  border: 4px solid #efe3e1; /* couleur du fond : "découpe" la ligne */
+  border: 4px solid #efe3e1;
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -90,15 +90,16 @@ a { color: var(--burgundy); }
 .st-sub  { font-size: 0.8rem; color: #555; }
 
 
-
 /* Header */
 .banner {
+  position: relative;
   background: var(--burgundy);
   color: white;
   text-align: center;
   padding: 1.5rem 1rem 1rem;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
+
 
 .banner .brand {
   display: block;
@@ -124,6 +125,30 @@ a { color: var(--burgundy); }
 
 .banner nav a:hover,
 .banner nav button:hover { text-decoration: underline; }
+
+/* Login button on the side */
+.account {
+  position: absolute;
+  right: 1.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.account-link {
+  display: block;
+  width: 36px;
+  height: 36px;
+  color: #fff;
+  transition: transform 0.15s, color 0.15s;
+}
+
+.account-link:hover {
+  color: #c5d86d;
+  transform: scale(1.1);
+}
 
 /* Lettres colorées (titre et boutons) */
 .cap { font-weight: 800; line-height: 1; }
@@ -151,10 +176,11 @@ a { color: var(--burgundy); }
 }
 
 #menu-btn {
-  position: fixed; top: 12px; left: 12px; z-index: 1001;
-  font-size: 24px; background: none; border: 0; cursor: pointer;
+  position: absolute; top: 2.7rem; left: 1.5rem; z-index: 1001;
+  font-size: 24px; background: none; border: 0; cursor: pointer;transform: translateY(-50%);
   color: #04a777;
 }
+
 #menu-toggle:focus-visible + #menu-btn {
   outline: 2px solid currentColor; outline-offset: 4px;
 }
@@ -179,7 +205,6 @@ a { color: var(--burgundy); }
 #side-menu .menu-link:hover { background: #c3a6ad; border-radius: 6px; }
 
 /*Boutons de la page d'accueil */
-/* Boutons de la page d'accueil */
 .btn {
   display: inline-block;
   padding: 0.8rem 1.6rem;
@@ -193,10 +218,14 @@ a { color: var(--burgundy); }
 }
 
 .btn:hover {
-  background: #a3002a;
+  background: var(--hover, #a3002a);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
   transform: translateY(-2px);
 }
+
+.btn-simulation { --hover: #fb6424; }
+.btn-collections { --hover: #7a8f1e; }
+.btn-search  { --hover: #037a58; }
 
 .btn:active {
   transform: translateY(0);

@@ -1,14 +1,25 @@
-<header class="banner" style="background:#800020; color:rgb(255, 255, 255); text-align:center; padding:1.5rem 1rem 1rem;">
-  <a class="brand" href="{% url 'home' %}" style="display:block; color:white; text-decoration:none; font-size:2.5rem; font-weight:bold;">Pla<span class="cap c1">S</span><span class="cap c2">S</span><span class="cap c3">S</span>mid</a>
-  <nav style="margin-top:0.75rem;">
+<header class="banner">
+  <a class="brand" href="{% url 'home' %}">Pla<span class="cap c1">S</span><span class="cap c2">S</span><span class="cap c3">S</span>mid</a>
+
+  <div class="account">
     {% if user.is_authenticated %}
-      <form method="post" action="{% url 'logout' %}" style="display:inline">
+      <a class="account-link" href="{% url 'dashboard' %}" aria-label="My dashboard">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="16" cy="7" r="4.5"/>
+          <path d="M16 12 V21 M6 15 L16 13 L26 15 M16 21 L9 30 M16 21 L23 30"/>
+        </svg>
+      </a>
+      <form method="post" action="{% url 'logout' %}">
         {% csrf_token %}
-        <button type="submit" style="color:rgb(193, 120, 120); background:none; border:none; font:inherit; cursor:pointer;">Déconnexion</button>
+        <button type="submit" class="logout-btn">Logout</button>
       </form>
     {% else %}
-      <a href="{% url 'login' %}" style="color:rgb(193, 120, 120); margin:0 0.75rem;">Login</a>
+      <a class="account-link" href="{% url 'login' %}" aria-label="Login">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="16" cy="7" r="4.5"/>
+          <path d="M16 12 V21 M6 15 L16 13 L26 15 M16 21 L23 30 M16 21 L9 30"/>
+        </svg>
+      </a>
     {% endif %}
-  </nav>
+  </div>
 </header>
-
