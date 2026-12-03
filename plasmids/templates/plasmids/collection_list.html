@@ -1,26 +1,97 @@
 {% extends "base.html" %}
 {% block title %}Plasmid Collections{% endblock %}
 {% block content %}
+<style>
+    .table-scroll { max-height: 420px; overflow-y: auto; border: 1px solid #c9ced3;}
+    .table-scroll { max-height: 80vh;}
+    .table-scroll table { width: 100%; border-collapse: collapse;}
+    .table-scroll th {position: sticky; top: 0; text-align: center; background-color: #928c8c;}
+    .table-scroll td { padding: .5rem .75rem; text-align: center; border-right: 1px solid #bbb}
+    .table-scroll tbody tr:nth-child(even) { background: rgba(119, 116, 116, 0.158); }
+    .table-scroll tbody tr:nth-child(odd) { background: rgba(250, 248, 248, 0.822); }
+    #loading { padding: .75rem; text-align: center; opacity: .7;}
+    #box {
+  width: 80vw;
+  max-width: none;
+  margin-left: calc(50% - 40vw);
+}
+</style>
         <h1>Plasmid Collections</h1>
     <form method="get" style="margin-bottom: 12px;">
         <input type="search" name="q" value="{{q}}" placeholder="Search a collection">
         <button type="submit">Search</button>
     </form>
-    <a href="{% url 'plasmids:template_list' %}">
-            <button type="button">Go to Campaign Templates &rarr;</button>
+    <a href="{% url 'plasmids:template_list' %}" >
+            <button type="button" style="margin-bottom: 12px;">Go to Campaign Templates &rarr;</button>
     </a>
-    {% for collection in page %}
-        <div>
-            <h2>
-                <a href="{% url 'plasmids:collection_detail' collection.pk %}">
-                    {{ collection.name }}
-                </a>
-            </h2>
-            <p>{{ collection.description }}</p>
-            <p>{{ collection.n_plasmid }} plasmids : {% if collection.is_public %} <b>PUBLIC</b> {% else %} <b>PRIVATE</b> {% endif %}</p>
-        </div>
-    {% empty %}
-        <p>No available collection for the moment.</p>
-    {% endfor %}
-    {% include "partials/_pagination.html" %}
+    <div id="box" class="table-scroll">
+        <table>
+            <thread>
+                <tr><th>Name</th><th>Description</th><th>Plasmids</th><th>Visibility</th></tr>
+            </thread>
+            <tbody id="list">
+                {% for collection in page %}
+                    <tr>
+                        <td><a href="{% url 'plasmids:collection_detail' collection.pk %}">
+                            {{ collection.name }}
+                        </a></td>
+                        <td>{{ collection.description|truncatechars:100 }}</td>
+                        <td>{{  collection.n_plasmid }}</td>
+                        <td>{% if collection.is_public %}<b>PUBLIC</b>{% else %}<b>PRIVATE</b>{% endif %}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4">No available collection at the moment.</td></tr>
+                    {% endfor %}
+            </tbody>
+        </table>
+        {% if page.has_next %}
+            <div id="loading" data-next="{{page.next_page_number}}" data-q="{{q}}"> ...Loading... </div>
+        {% endif %}
+    </div>
+    <button type="button" id="expend" hidden></button>
+    <noscript>{% include "partials/_pagination.html" %}</noscript>
+
+<script>
+    (function(){
+        const box=document.getElementById("box");
+        const expend=document.getElementById("expend");
+        expend.addEventListener("click", () => {
+            const open=box.classList.toggle("expended");
+            expend.textContent=open ? "collapse table":"expend table";
+
+        });
+        
+        const loading=document.getElementById("loading");
+        if(!loading) return;
+        const list=document.getElementById("list");
+        const q=loading.dataset.q
+        let next=Number(loading.dataset.next)
+        let is_loading=false;
+        const observer=new IntersectionObserver(async (entries) => {
+            if(!entries[0].isIntersecting || is_loading) return;
+            is_loading=true;
+            try {
+                const params=new URLSearchParams({page:next});
+                if (q) params.set("q", q);
+                const res=await fetch("?" + params.toString());
+                if(!res.ok) throw new Error(res.status);
+                const doc=new DOMParser().parseFromString(await res.text(), "text/html");
+                list.append(...doc.querySelectorAll("#list > tr"));
+                const nextloading=doc.getElementById("loading");
+                if(nextloading){
+                    next=Number(nextloading.dataset.next);
+                    is_loading=false;
+                }
+                else{
+                    observer.disconnect();
+                    loading.remove();
+                }
+            }
+            catch(err){
+                is_loading=false;
+            }
+        }, {root:box, rootMargin:"100px"});
+        observer.observe(loading);
+})();
+</script>
 {% endblock %}
