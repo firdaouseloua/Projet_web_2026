@@ -35,6 +35,7 @@ class Command(BaseCommand):
         CollectionPlasmid.objects.bulk_create(collenction_plasmid, batch_size=5000)
         CampaignTemplate.objects.bulk_create(CampaignTemplate(name=f"TEST-template-{i:03d}",
                                                               file=real_template.file.name,
+                                                              description="fieusnisengoesgieqzngoezqngipezqnfoizeq,fzeq nvljiezqinfoiezqfnezlqj fnziqelnfmezoqinfiezqjk fezqjfunezomiqfn zmefnimeozqingoiezqjgeuqznezoqimf,zeqoifnezqimogzneqmfinqzefbezqiufnezqiof,qzemoifezpqoifnezqiunezlqigunzeiqugbzeqijnfzefqifnezqifnzeqifn zqefnezqfezqinfqezmfn,qieznfzqeifnezqoifezqifnzeqfnzqefionzqegzoifqznfoiesgoidrsngrsdbgrsugnsreingrsengrsignrisgnrsignresgnregezqigjeozqj",
                                                               is_public=True)
                                              for i in range(ntemplate))
 

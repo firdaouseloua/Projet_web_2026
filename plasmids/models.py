@@ -70,6 +70,7 @@ class CampaignTemplate(models.Model):
     name = models.CharField(max_length=255)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True, related_name="campaign_templates")
     is_public = models.BooleanField(default=False)
+    description = models.TextField(blank=True) 
     file = models.FileField(upload_to="templates/", blank=True)
 
     class Meta:
