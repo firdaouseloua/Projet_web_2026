@@ -1,7 +1,5 @@
 <header class="banner">
   <a class="brand" href="{% url 'home' %}">Pla<span class="cap c1">S</span><span class="cap c2">S</span><span class="cap c3">S</span>mid</a>
-  <label for="menu-toggle" id="menu-btn" aria-label="Menu" aria-controls="side-menu">☰</label>
-  
   <div class="account">
     {% if user.is_authenticated %}
       <form method="post" action="{% url 'logout' %}">

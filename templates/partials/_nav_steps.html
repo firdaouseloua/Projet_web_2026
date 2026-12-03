@@ -1,0 +1,21 @@
+
+{% with page=request.resolver_match.url_name %}
+<nav class="step-nav" aria-label="Previous and next step">
+  {% if page == "step1" %}
+    <a class="step-btn prev" href="{% url 'tutorial:tutorial' %}">← Tutorial</a>
+    <a class="step-btn next" href="{% url 'tutorial:step2' %}">Next step →</a>
+  {% elif page == "step2" %}
+    <a class="step-btn prev" href="{% url 'tutorial:step1' %}">← Previous step</a>
+    <a class="step-btn next" href="{% url 'tutorial:step3' %}">Next step →</a>
+  {% elif page == "step3" %}
+    <a class="step-btn prev" href="{% url 'tutorial:step2' %}">← Previous step</a>
+    <a class="step-btn next" href="{% url 'tutorial:step4' %}">Next step →</a>
+  {% elif page == "step4" %}
+    <a class="step-btn prev" href="{% url 'tutorial:step3' %}">← Previous step</a>
+    <a class="step-btn next" href="{% url 'tutorial:step5' %}">Next step →</a>
+  {% elif page == "step5" %}
+    <a class="step-btn prev" href="{% url 'tutorial:step4' %}">← Previous step</a>
+    <a class="step-btn next" href="{% url 'tutorial:tutorial' %}">Finish ✓</a>
+  {% endif %}
+</nav>
+{% endwith %}
