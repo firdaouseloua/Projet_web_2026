@@ -5,9 +5,40 @@
   Plasmid DataBase : collections, research and simulation of cloning with InSillyClo.
 </p>
 
+<ol class="metro" aria-label="How PlaSSSmid works">
+  <li class="station m1">
+    <a href="/collections/">
+      <span class="dot">1</span>
+      <span class="st-name">Collect</span>
+      <span class="st-sub">Pick a plasmid collection</span>
+    </a>
+  </li>
+  <li class="station m2">
+    <a href="/search/">
+      <span class="dot">2</span>
+      <span class="st-name">Search</span>
+      <span class="st-sub">Find the right plasmids</span>
+    </a>
+  </li>
+  <li class="station m3">
+    <a href="/campaigns/">
+      <span class="dot">3</span>
+      <span class="st-name">Simulate</span>
+      <span class="st-sub">Dilutions and gels</span>
+    </a>
+  </li>
+  <li class="station m4">
+    <a href="/collections/">
+      <span class="dot">4</span>
+      <span class="st-name">Reuse</span>
+      <span class="st-sub">New plasmids, next campaign</span>
+    </a>
+  </li>
+</ol>
+
 <div class="home-actions">
 
-  <a class="btn btn-big" href="/collections/">
+  <a class="btn btn-big btn-collections" href="/collections/">
     <span class="btn-title"><span class="cap c1">S</span>earch for collections</span>
     <span class="btn-desc">
       Browse the public plasmid collections (pYTK, pYS…) and, once logged in,
@@ -16,7 +47,7 @@
     </span>
   </a>
 
-  <a class="btn btn-big" href="/search/">
+  <a class="btn btn-big btn-search" href="/search/">
     <span class="btn-title"><span class="cap c2">S</span>earch a plasmid</span>
     <span class="btn-desc">
       Find plasmids by name, type, sequence motif (3 residues minimum) or
@@ -25,12 +56,20 @@
     </span>
   </a>
 
-  <a class="btn btn-big" href="/campaigns/">
+  <a class="btn btn-big btn-simulation" href="/campaigns/">
     <span class="btn-title"><span class="cap c3">S</span>tart a simulation</span>
     <span class="btn-desc">
       Fill in a campaign template, choose your collections and name/ID
       mappings, then let PlaSSSmid compute the dilutions and simulate the
       control gels.
+    </span>
+  </a>
+
+  <a class="btn btn-big btn-wide" href="{% url 'tutorial:tutorial' %}">
+    <span class="btn-title" style="font-size: 2rem;">New here ? Read the Tutorial</span>
+    <span class="btn-desc">
+      Learn how to browse collections, search plasmids and run your first
+      simulation, step by step!
     </span>
   </a>
 
