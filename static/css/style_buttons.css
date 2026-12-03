@@ -1,0 +1,49 @@
+/* Boutons : base et gros boutons avec titre + description */
+.btn {
+  display: inline-block;
+  padding: 0.8rem 1.6rem;
+  background: var(--burgundy);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+}
+
+.btn:hover {
+  background: var(--hover, #a3002a);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+  transform: translateY(-2px);
+}
+
+.btn:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.btn .cap { font-size: 1.5em; }
+
+/* Bouton : titre en haut, description dessous */
+.btn.btn-big {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 1.25rem 1.5rem;
+  text-align: left;
+}
+
+.btn-big .btn-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.btn-big .btn-desc {
+  font-size: 0.85rem;
+  font-weight: 300;
+  line-height: 1.5;
+  text-align: justify;
+  opacity: 0.85;
+}

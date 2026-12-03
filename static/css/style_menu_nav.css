@@ -1,0 +1,148 @@
+/* Bannière, bouton compte, menu latéral */
+.banner {
+  position: relative;
+  background: var(--burgundy);
+  color: white;
+  text-align: center;
+  padding: 1.5rem 1rem 1rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.banner .brand {
+  display: block;
+  color: white;
+  font-family: var(--font-brand);
+  text-decoration: none;
+  font-size: 2.5rem;
+  font-weight: bold;
+  letter-spacing: 0.05em;
+}
+
+/* Bonhomme login / logout sur le côté */
+.account {
+  position: absolute;
+  right: 1.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.account form {
+  margin: 0;
+  display: flex;
+}
+
+.account-link,
+button.account-link {
+  -webkit-appearance: none;
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+  outline: none;
+  cursor: pointer;
+  color: #fff;
+  width: 36px;
+  height: 36px;
+  display: block;
+  transition: transform 0.15s, color 0.15s;
+}
+
+.account-link:hover,
+button.account-link:hover {
+  background: none;
+  color: var(--lime);
+  transform: scale(1.1);
+}
+
+.account-link svg {
+  display: block; /* supprime l'espace sous le SVG : login et logout au même niveau */
+  width: 100%;
+  height: 100%;
+}
+
+.account-link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+/* Menu latéral */
+#menu-toggle {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+#menu-btn {
+  position: absolute;
+  top: 50%;
+  left: 1.5rem;
+  transform: translateY(-50%);
+  z-index: 1001;
+  font-size: 28px;
+  line-height: 1;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: var(--green);
+}
+
+#menu-toggle:focus-visible + #menu-btn {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+#side-menu {
+  position: fixed; top: 0; left: 0; height: 100%; width: 250px;
+  background: var(--burgundy-dark); color: #fff; padding: 60px 16px 16px;
+  transform: translateX(-100%); transition: transform .3s;
+  z-index: 1000; overflow-y: auto;
+}
+
+#menu-toggle:checked ~ #side-menu { transform: translateX(0); }
+
+#side-menu a,
+#side-menu .menu-link {
+  display: block; width: 100%; text-align: left; color: #fff;
+  text-decoration: none; padding: 8px 12px; background: none;
+  border: 0; font: inherit; cursor: pointer;
+}
+
+#side-menu a:hover,
+#side-menu .menu-link:hover { background: #c3a6ad; border-radius: 6px; }
+
+/* La case à cocher reste invisible */
+#menu-toggle {
+  display: none;
+}
+
+/* Bouton ☰ fixé en haut à gauche, sur la bannière */
+#menu-btn {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 1001;
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Panneau latéral, caché par défaut */
+.navbar {
+  position: relative;
+}
+
+#menu-btn {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}

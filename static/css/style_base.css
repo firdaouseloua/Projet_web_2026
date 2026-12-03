@@ -1,0 +1,31 @@
+/* Variables, base de la page, lettres colorées */
+:root {
+  --burgundy: #800020;
+  --burgundy-dark: #5c0017;
+  --orange: #fb8b24;
+  --lime: #c5d86d;
+  --green: #04a777;
+  --font-brand: cursive, "Brush Script MT", sans-serif;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #efe3e1;
+  color: #243041;
+  margin: 0;
+}
+
+a { color: var(--burgundy); }
+
+.container {
+  max-width: 1100px;
+  margin: 40px auto;
+  padding: 0 20px;
+  text-align: center;
+}
+
+/* Lettres colorées (titre et boutons) */
+.cap { font-weight: 800; line-height: 1; font-family: var(--font-brand); }
+.c1 { color: var(--orange); }
+.c2 { color: var(--lime); }
+.c3 { color: var(--green); }
