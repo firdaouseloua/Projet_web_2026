@@ -3,6 +3,7 @@
   font-size: 2rem;
   font-weight: 800;
   text-align: center;
+  font-family: cursive, "Brush Script MT", sans-serif;
   color: var(--burgundy);
   margin: 2rem 0 0.5rem;
   letter-spacing: 0.03em;
@@ -168,3 +169,126 @@
   background: #b10e37;
   transform: translateY(-2px);
 }
+
+.downloads { max-width: 800px; margin: 2rem auto; text-align: left; }
+.downloads h2 { color: var(--burgundy); margin-bottom: 0.5rem; }
+.downloads > p { line-height: 1.6; }
+
+.downloads ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.file-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+/* Colonnes : titre | description et nom du fichier | bouton */
+.file-card {
+  display: grid;
+  grid-template-columns: 180px 1fr auto;
+  align-items: center;
+  column-gap: 1.25rem;
+  padding: 1rem 1.5rem;
+  background: #fff;
+  border-radius: 10px;
+  border-left: 8px solid var(--file-color, var(--burgundy));
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.file-card:nth-child(3n+1) { --file-color: #fb8b24; }
+.file-card:nth-child(3n+2) { --file-color: #c5d86d; }
+.file-card:nth-child(3n)   { --file-color: #037a58; }
+
+.file-card h3 {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  margin: 0;
+  color: var(--burgundy);
+}
+
+.file-card p {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0 0 0.3rem;
+  line-height: 1.5;
+}
+
+.file-card code {
+  grid-column: 2;
+  grid-row: 2;
+  font-size: 0.85rem;
+  color: #6b5b57;
+  overflow-wrap: anywhere;
+}
+
+.file-card .download-btn {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  margin: 0;
+}
+
+.file-card:nth-child(3n+1) { --file-color: #fb8b24; }
+.file-card:nth-child(3n+2) { --file-color: #c5d86d; }
+.file-card:nth-child(3n)   { --file-color: #037a58; }
+
+.file-card h3 { margin: 0 0 0.3rem; color: var(--burgundy); }
+.file-card p  { margin: 0 0 0.4rem; }
+.file-card code { font-size: 0.85rem; color: #6b5b57; }
+
+.download-btn {
+  padding: 0.7rem 1.2rem;
+  background: var(--burgundy);
+  color: #fff;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.download-btn:hover { background: #b10e37; }
+.downloads-next { text-align: center; margin-top: 1.5rem; font-weight: 600; }
+
+/* Page création de compte */
+.account-info { max-width: 800px; margin: 2rem auto; text-align: left; line-height: 1.6; }
+.account-info h2 { color: var(--burgundy); margin-top: 2rem; }
+
+.benefits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+}
+
+.benefit {
+  padding: 1rem 1.25rem;
+  background: #fff;
+  border-radius: 10px;
+  border-top: 8px solid var(--benefit-color);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.benefit:nth-child(1) { --benefit-color: #fb8b24; }
+.benefit:nth-child(2) { --benefit-color: #c5d86d; }
+.benefit:nth-child(3) { --benefit-color: #04a777; }
+.benefit:nth-child(4) { --benefit-color: #b10e37; }
+
+.benefit h3 { margin: 0 0 0.4rem; color: var(--burgundy); }
+.benefit p  { margin: 0; }
+
+.signup-btn {
+  display: table;
+  margin: 1.5rem auto 0;
+  padding: 0.9rem 1.8rem;
+  background: #037a58;
+  color: #fff;
+  border-radius: 8px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.signup-btn:hover { background: #04a97a; }

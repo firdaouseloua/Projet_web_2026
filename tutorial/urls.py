@@ -10,4 +10,5 @@ urlpatterns = [
     path("step3/", views.step3, name="step3"),
     path("step4/", views.step4, name="step4"),
     path("step5/", views.step5, name="step5"),
+    path("download/<str:filename>/", views.download_example, name="download_example"),
 ]
