@@ -149,3 +149,34 @@ button.account-link:hover {
   color: #4a2214;
   border-radius: 6px;
 }
+
+/* Bonhomme : jumping jacks au survol */
+.stickman { overflow: visible; }
+
+.stickman .arm,
+.stickman .leg { transform-box: view-box; }
+
+.stickman .arm { transform-origin: 16px 13px; }  /* épaules */
+.stickman .leg { transform-origin: 16px 21px; }  /* hanches */
+
+.account-link:hover .jumper,
+.account-link:focus-visible .jumper    { animation: jump 0.35s ease-in-out infinite alternate; }
+
+.account-link:hover .arm-left,
+.account-link:focus-visible .arm-left  { animation: arm-left 0.35s ease-in-out infinite alternate; }
+
+.account-link:hover .arm-right,
+.account-link:focus-visible .arm-right { animation: arm-right 0.35s ease-in-out infinite alternate; }
+
+.account-link:hover .leg-left,
+.account-link:focus-visible .leg-left  { animation: leg-left 0.35s ease-in-out infinite alternate; }
+
+.account-link:hover .leg-right,
+.account-link:focus-visible .leg-right { animation: leg-right 0.35s ease-in-out infinite alternate; }
+
+/* from : bras baissés, jambes serrées / to : bras levés, jambes écartées */
+@keyframes arm-left  { from { transform: rotate(-35deg); } to { transform: rotate(60deg); } }
+@keyframes arm-right { from { transform: rotate(35deg); }  to { transform: rotate(-60deg); } }
+@keyframes leg-left  { from { transform: rotate(-28deg); } to { transform: rotate(15deg); } }
+@keyframes leg-right { from { transform: rotate(28deg); }  to { transform: rotate(-15deg); } }
+@keyframes jump      { from { transform: translateY(0); }  to { transform: translateY(-3px); } }
