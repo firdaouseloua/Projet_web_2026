@@ -1,0 +1,182 @@
+/* Bannière, bouton compte, menu latéral */
+:root {
+  --banner-height: 109px;
+}
+
+.banner {
+  position: relative;
+  box-sizing: border-box;
+  height: var(--banner-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5rem;
+  background: var(--burgundy);
+  color: white;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.banner .brand {
+  color: white;
+  font-family: var(--font-brand);
+  text-decoration: none;
+  font-size: 2.5rem;
+  font-weight: bold;
+  letter-spacing: 0.05em;
+}
+
+/* Bonhomme login / logout sur le côté */
+.account {
+  position: absolute;
+  right: 1.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.account form {
+  margin: 0;
+  display: flex;
+}
+
+.account-link,
+button.account-link {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+  cursor: pointer;
+  color: #fff;
+  width: 36px;
+  height: 36px;
+  display: block;
+  transition: transform 0.15s, color 0.15s;
+}
+
+.account-link:hover,
+button.account-link:hover {
+  background: none;
+  color: var(--lime);
+  transform: scale(1.1);
+}
+
+.account-link svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.account-link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+#menu-toggle {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+/* Bouton 3 barres au dessus de banniere et menu latéral */
+#menu-btn {
+  position: fixed;
+  top: calc((var(--banner-height) - 48px) / 2); 
+  left: 1rem;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: #037a58;
+  cursor: pointer;
+  z-index: 2000;
+}
+
+#menu-toggle:focus-visible + #menu-btn {
+  outline: 2px solid #fff;
+  border-radius: 6px;
+}
+
+/* Menu latéral : par-dessus la bannière, sous le bouton */
+#side-menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 280px;
+  box-sizing: border-box;
+  padding: var(--banner-height) 1rem 1rem;  /* les liens commencent sous le bouton */
+  background: var(--burgundy-dark);
+  overflow-y: auto;
+  z-index: 1000;
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition: transform 0.3s, visibility 0.3s;
+}
+
+#menu-toggle:checked ~ #side-menu {
+  transform: translateX(0);
+  visibility: visible;
+}
+
+#side-menu a,
+#side-menu .menu-link {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  text-align: left;
+  color: #fff;
+  text-decoration: none;
+  padding: 8px 12px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+#side-menu a:hover,
+#side-menu .menu-link:hover {
+  background: #c3a6ad;
+  color: #4a2214;
+  border-radius: 6px;
+}
+
+/* Bonhomme : jumping jacks au survol */
+.stickman { overflow: visible; }
+
+.stickman .arm,
+.stickman .leg { transform-box: view-box; }
+
+.stickman .arm { transform-origin: 16px 13px; }  /* épaules */
+.stickman .leg { transform-origin: 16px 21px; }  /* hanches */
+
+.account-link:hover .jumper,
+.account-link:focus-visible .jumper    { animation: jump 0.35s ease-in-out infinite alternate; }
+
+.account-link:hover .arm-left,
+.account-link:focus-visible .arm-left  { animation: arm-left 0.35s ease-in-out infinite alternate; }
+
+.account-link:hover .arm-right,
+.account-link:focus-visible .arm-right { animation: arm-right 0.35s ease-in-out infinite alternate; }
+
+.account-link:hover .leg-left,
+.account-link:focus-visible .leg-left  { animation: leg-left 0.35s ease-in-out infinite alternate; }
+
+.account-link:hover .leg-right,
+.account-link:focus-visible .leg-right { animation: leg-right 0.35s ease-in-out infinite alternate; }
+
+/* from : bras baissés, jambes serrées / to : bras levés, jambes écartées */
+@keyframes arm-left  { from { transform: rotate(-35deg); } to { transform: rotate(60deg); } }
+@keyframes arm-right { from { transform: rotate(35deg); }  to { transform: rotate(-60deg); } }
+@keyframes leg-left  { from { transform: rotate(-28deg); } to { transform: rotate(15deg); } }
+@keyframes leg-right { from { transform: rotate(28deg); }  to { transform: rotate(-15deg); } }
+@keyframes jump      { from { transform: translateY(0); }  to { transform: translateY(-3px); } }

@@ -1,3 +1,21 @@
+/* Titre de la page */
+.page-title {
+  font-size: 2rem;
+  font-weight: 800;
+  text-align: center;
+  font-family: cursive, "Brush Script MT", sans-serif;
+  color: var(--burgundy);
+  margin: 2rem 0 0.5rem;
+  letter-spacing: 0.03em;
+}
+
+.page-subtitle {
+  text-align: center;
+  color: #6b5b57;
+  font-size: 1.1rem;
+  margin: 0 0 1rem;
+}
+
 /* 1 bloc par étape */
 .tuto {
   max-width: 800px;
@@ -9,20 +27,22 @@
 }
 
 .tuto section {
+  position: relative;
   background: #fff;
   border-radius: 10px;
-  border-left: 8px solid var(--step, var(--burgundy));
+  border-left: 8px solid var(--step);
   padding: 1rem 1.5rem 1.2rem;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
   transition: transform 0.15s, box-shadow 0.15s;
 }
 
-.tuto section:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+.tuto section:hover,
+.tuto section:focus-within {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
 }
 
-/* Une couleur de bandeau par étape, reprise des lettres du logo */
+/* Une couleur par étape, reprise des lettres du logo */
 .tuto section:nth-child(3n+1) { --step: #fb8b24; }
 .tuto section:nth-child(3n+2) { --step: #c5d86d; }
 .tuto section:nth-child(3n)   { --step: #04a777; }
@@ -57,18 +77,218 @@
   margin: 0.4rem 0;
 }
 
-.page-title {
-  font-size: 2rem;
-  font-weight: 800;
-  text-align: center;
-  color: var(--burgundy);
-  margin: 2rem 0 0.5rem;
-  letter-spacing: 0.03em;
+.tuto .card-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
 }
 
-.page-subtitle {
-  text-align: center;
-  color: #6b5b57;
-  font-size: 1.1rem;
-  margin: 0 0 1rem;
+/* Sommaire à droite */
+.summary {
+  position: fixed;
+  right: 1rem;
+  top: 160px;
+  width: 230px;
+  text-align: left;
 }
+
+.summary ol { list-style: none; margin: 0; padding: 0; }
+.summary li { position: relative; padding-bottom: 1.8rem; }
+.summary li:last-child { padding-bottom: 0; }
+
+.summary li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 19px;
+  top: 22px;
+  bottom: -22px;
+  width: 6px;
+  background: linear-gradient(var(--step), var(--next));
+}
+
+.summary li a {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: var(--step);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.summary-dot {
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 4px solid #efe3e1;
+  box-shadow: 0 0 0 3px var(--step);
+  background: var(--step);
+  color: #fff;
+  font-weight: 800;
+  transition: transform 0.15s;
+}
+
+.summary li a:hover .summary-dot,
+.summary li a[aria-current="page"] .summary-dot { transform: scale(1.2); }
+
+.summary li a[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
+
+.t1 { --step: #fb8b24; --next: #7a8f1e; }
+.t2 { --step: #7a8f1e; --next: #037a58; }
+.t3 { --step: #037a58; --next: #800020; }
+.t4 { --step: #800020; --next: #b10e37; }
+.t5 { --step: #b10e37; }
+
+.summary-back { display: block; margin-top: 1.5rem; font-size: 0.9rem; }
+
+.step-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 3rem 0 1rem;
+}
+
+.step-btn {
+  padding: 0.8rem 1.4rem;
+  border-radius: 8px;
+  background: var(--burgundy);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  transition: transform 0.15s, background 0.15s;
+}
+
+.step-btn:hover {
+  background: #b10e37;
+  transform: translateY(-2px);
+}
+
+.downloads { max-width: 800px; margin: 2rem auto; text-align: left; }
+.downloads h2 { color: var(--burgundy); margin-bottom: 0.5rem; }
+.downloads > p { line-height: 1.6; }
+
+.downloads ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.file-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+/* Colonnes : titre | description et nom du fichier | bouton */
+.file-card {
+  display: grid;
+  grid-template-columns: 180px 1fr auto;
+  align-items: center;
+  column-gap: 1.25rem;
+  padding: 1rem 1.5rem;
+  background: #fff;
+  border-radius: 10px;
+  border-left: 8px solid var(--file-color, var(--burgundy));
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.file-card:nth-child(3n+1) { --file-color: #fb8b24; }
+.file-card:nth-child(3n+2) { --file-color: #c5d86d; }
+.file-card:nth-child(3n)   { --file-color: #037a58; }
+
+.file-card h3 {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  margin: 0;
+  color: var(--burgundy);
+}
+
+.file-card p {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0 0 0.3rem;
+  line-height: 1.5;
+}
+
+.file-card code {
+  grid-column: 2;
+  grid-row: 2;
+  font-size: 0.85rem;
+  color: #6b5b57;
+  overflow-wrap: anywhere;
+}
+
+.file-card .download-btn {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  margin: 0;
+}
+
+.file-card:nth-child(3n+1) { --file-color: #fb8b24; }
+.file-card:nth-child(3n+2) { --file-color: #c5d86d; }
+.file-card:nth-child(3n)   { --file-color: #037a58; }
+
+.file-card h3 { margin: 0 0 0.3rem; color: var(--burgundy); }
+.file-card p  { margin: 0 0 0.4rem; }
+.file-card code { font-size: 0.85rem; color: #6b5b57; }
+
+.download-btn {
+  padding: 0.7rem 1.2rem;
+  background: var(--burgundy);
+  color: #fff;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.download-btn:hover { background: #b10e37; }
+.downloads-next { text-align: center; margin-top: 1.5rem; font-weight: 600; }
+
+/* Page création de compte */
+.account-info { max-width: 800px; margin: 2rem auto; text-align: left; line-height: 1.6; }
+.account-info h2 { color: var(--burgundy); margin-top: 2rem; }
+
+.benefits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+}
+
+.benefit {
+  padding: 1rem 1.25rem;
+  background: #fff;
+  border-radius: 10px;
+  border-top: 8px solid var(--benefit-color);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.benefit:nth-child(1) { --benefit-color: #fb8b24; }
+.benefit:nth-child(2) { --benefit-color: #c5d86d; }
+.benefit:nth-child(3) { --benefit-color: #04a777; }
+.benefit:nth-child(4) { --benefit-color: #b10e37; }
+
+.benefit h3 { margin: 0 0 0.4rem; color: var(--burgundy); }
+.benefit p  { margin: 0; }
+
+.signup-btn {
+  display: table;
+  margin: 1.5rem auto 0;
+  padding: 0.9rem 1.8rem;
+  background: #037a58;
+  color: #fff;
+  border-radius: 8px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.signup-btn:hover { background: #04a97a; }

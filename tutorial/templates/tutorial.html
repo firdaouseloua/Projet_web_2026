@@ -6,7 +6,7 @@
 {% endblock %}
 
 {% block content %}
-<h1 class="page-title" >Tutorial</h1>
+<h1 class="page-title">Tutorial</h1>
 <p class="page-subtitle">5 steps to go from a plasmid collection to your first simulated gel</p>
 
 <div class="tuto">
@@ -18,6 +18,7 @@
       public plasmid collections (pYTK, pYS…). You can download a collection
       to use it in your campaigns.
     </p>
+    <a class="card-link" href="{% url 'tutorial:step1' %}" aria-label="Explore the collections"></a>
   </section>
 
   <section>
@@ -25,37 +26,40 @@
     <p>
       Use <a href="/search/">Search a plasmid</a> to filter by name, type,
       sequence motif (3 residues minimum) or restriction site (BsaI, NotI…).
-      
     </p>
+    <a class="card-link" href="{% url 'tutorial:step2' %}" aria-label="Find a plasmid"></a>
   </section>
 
   <section>
-    <h2><span class="cap c3">3</span> Create an account</h2>
-    <p>
-      Anyone can browse, but simulating campaigns and keeping your own
-      collections requires an account. Click on the stick man on your 
-      top right to create one. You can then save your collections and 
-      reuse them in campaigns!
-    </p>
-  </section>
-
-  <section>
-    <h2><span class="cap c1">4</span> Run a simulation</h2>
+    <h2><span class="cap c1">3</span> Run a simulation </h2>
     <p>Go to <a href="/campaigns/">Start a simulation</a> and provide:</p>
     <ul>
       <li>a filled campaign template (.xlsx),</li>
       <li>an archive of GenBank sequences, or one of your saved collections,</li>
       <li>a mapping file between plasmid IDs and names.</li>
     </ul>
+    <a class="card-link" href="{% url 'tutorial:step3' %}" aria-label="Run a simulation"></a>
   </section>
 
   <section>
-    <h2><span class="cap c2">5</span> Read and reuse the results</h2>
+    <h2><span class="cap c3">4</span> Save and reuse the results</h2>
     <p>
       The simulation gives you the dilutions to perform and the expected gels.
       Plasmids produced can be downloaded as an archive and uploaded again in
       a later campaign.
     </p>
+    <a class="card-link" href="{% url 'tutorial:step4' %}" aria-label="Read and reuse the results"></a>
+  </section>
+
+  <section>
+    <h2><span class="cap c2" style="font-size:1.5rem;">&infin;</span> Create an account</h2>
+    <p>
+      Anyone can browse, but simulating campaigns and keeping your own
+      collections requires an account. Click on the stick man on your
+      top right to create one. You can then save your collections and
+      reuse them in campaigns!
+    </p>
+    <a class="card-link" href="{% url 'tutorial:step5' %}" aria-label="Create an account"></a>
   </section>
 
 </div>

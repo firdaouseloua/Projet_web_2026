@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/style_tutorial.css' %}">
+{% endblock %}
+
+{% block content %}
+{% include "partials/_summary.html" %}
+
+<h1 class="page-title">Step 3 - Run your first simulation</h1>
+<p class="page-subtitle">Everything you need to get started</p>
+
+<section class="downloads">
+  <h2>Starter files</h2>
+  <p>
+    These are the <strong>starting documents for your first simulation</strong>.
+    Download them, then provide them in the simulation form.
+  </p>
+
+  <div class="file-grid">
+    {% for file in files %}
+      <div class="file-card">
+        {% if ".xlsx" in file %}
+          <h3>Campaign template</h3>
+          <p>Describes the cloning campaign you want to simulate.</p>
+        {% elif ".csv" in file %}
+          <h3>Mapping file</h3>
+          <p>Links plasmid IDs to their names.</p>
+        {% elif ".zip" in file %}
+          <h3>Plasmid sequences</h3>
+          <p>Archive of the GenBank sequences used by the campaign.</p>
+        {% else %}
+          <h3>Additional file</h3>
+        {% endif %}
+        <code>{{ file }}</code>
+        <a class="download-btn" href="{% url 'tutorial:download_example' file %}">⬇ Download</a>
+      </div>
+    {% empty %}
+      <p>No example file available.</p>
+    {% endfor %}
+  </div>
+
+  <p class="downloads-next">
+    Got the files? <a href="/campaigns/">Start your simulation →</a>
+  </p>
+</section>
+
+{% include "partials/_nav_steps.html" %}
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/style_tutorial.css' %}">
+{% endblock %}
+
+{% block content %}
+{% include "partials/_summary.html" %}
+
+<h1 class="page-title">Step <span class="infinity">∞</span> - Create an account</h1>
+<p class="page-subtitle">Keep your work and come back to it whenever you need</p>
+
+<section class="account-info">
+  <p>
+    Anyone can explore PlaSSSmid and search for plasmids. Creating an account
+    takes you one step further: it turns the website into <strong>your own
+    workspace</strong>, where you can run cloning simulations and build on your
+    previous work.
+  </p>
+
+  <h2>Why create an account?</h2>
+
+  <div class="benefits">
+    <div class="benefit">
+      <h3>Run simulations</h3>
+      <p>Launch your cloning campaigns and get the dilutions to perform and the expected gels.</p>
+    </div>
+    <div class="benefit">
+      <h3>Keep your collections</h3>
+      <p>Save your own plasmid collections and find them again the next time you log in.</p>
+    </div>
+    <div class="benefit">
+      <h3>Reuse your plasmids</h3>
+      <p>Use your saved collections and newly produced plasmids in your next campaigns.</p>
+    </div>
+    <div class="benefit">
+      <h3>Download collections</h3>
+      <p>Get a collection as an archive, ready to be used in your simulations.</p>
+    </div>
+  </div>
+
+  <h2>How to sign up</h2>
+  <p>
+    Click on the <strong>stick figure</strong> at the top right of the page, or
+    use the button below. Once registered, log in and you are ready to start
+    your first campaign.
+  </p>
+
+  <a class="signup-btn" href="{% url 'register' %}">Create my account →</a>
+</section>
+
+{% include "partials/_nav_steps.html" %}
+{% endblock %}

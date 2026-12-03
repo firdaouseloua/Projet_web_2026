@@ -9,10 +9,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}PlaSSSmid{% endblock %}</title>
-  <link rel="stylesheet" href="{% static 'css/style.css' %}">
-  {% block extra_head %}
-  <link rel="stylesheet" href="{% static 'css/style_registration_login.css' %}">
-  {% endblock %}
+  <link rel="stylesheet" href="{% static 'css/style_base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/style_menu_nav.css' %}">
+  <link rel="stylesheet" href="{% static 'css/style_buttons.css' %}">
+  {% block extra_head %}{% endblock %}
 </head>
 <body>
   {% include "partials/_navbar.html" %}
@@ -24,4 +24,3 @@
   {% include "partials/_footer.html" %}
 </body>
 </html>
-

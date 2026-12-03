@@ -1,4 +1,9 @@
 {% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/style_home.css' %}">
+{% endblock %}
 
 {% block content %}
 <p class="intro">

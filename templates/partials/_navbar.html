@@ -1,23 +1,16 @@
 <header class="banner">
   <a class="brand" href="{% url 'home' %}">Pla<span class="cap c1">S</span><span class="cap c2">S</span><span class="cap c3">S</span>mid</a>
-
   <div class="account">
     {% if user.is_authenticated %}
       <form method="post" action="{% url 'logout' %}">
         {% csrf_token %}
         <button type="submit" class="account-link" title="Logout" aria-label="Logout">
-          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="16" cy="7" r="4.5"/>
-            <path d="M16 12 V21 M6 15 L16 13 L26 15 M16 21 L23 30 M16 21 L9 30"/>
-          </svg>
+          {% include "partials/_stickman.html" %}
         </button>
       </form>
     {% else %}
-      <a class="account-link" href="{% url 'login' %}" aria-label="Login">
-        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="16" cy="7" r="4.5"/>
-          <path d="M16 12 V21 M6 15 L16 13 L26 15 M16 21 L23 30 M16 21 L9 30"/>
-        </svg>
+      <a class="account-link" href="{% url 'login' %}" title="Login" aria-label="Login">
+        {% include "partials/_stickman.html" %}
       </a>
     {% endif %}
   </div>

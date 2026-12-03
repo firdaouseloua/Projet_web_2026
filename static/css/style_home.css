@@ -1,0 +1,91 @@
+/* Page d'accueil */
+.intro {
+  font-size: 1.3rem;
+  font-weight: 600;
+  text-align: center;
+  color: #4a2214;
+  margin: 2rem 0 0;
+}
+
+/* Trois colonnes égales, de même hauteur */
+.home-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+/* Couleurs de survol, une par bouton */
+.btn-simulation  { --hover: #fb6424; }
+.btn-collections { --hover: #7a8f1e; }
+.btn-search      { --hover: #037a58; }
+
+/* Bouton tutoriel : toute la largeur de la grille */
+.btn.btn-big.btn-wide {
+  grid-column: 1 / -1;
+  text-align: center;
+  align-items: center;
+  font-family: var(--font-brand);
+  background: #b10e37;
+  color: #fff;
+}
+
+.btn.btn-big.btn-wide:hover { background: var(--burgundy); }
+
+/* Metro map (à supprimer si tu ne l'utilises pas dans home.html) */
+.metro {
+  position: relative;
+  display: flex;
+  list-style: none;
+  margin: 2.5rem 0 1rem;
+  padding: 0;
+}
+
+.metro::before {
+  content: "";
+  position: absolute;
+  top: 19px;
+  left: 12.5%;
+  right: 12.5%;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--orange), var(--lime), var(--green), var(--burgundy));
+}
+
+.station { flex: 1; }
+
+.station a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  text-decoration: none;
+  color: #243041;
+}
+
+.dot {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 4px solid #efe3e1;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  color: #fff;
+  box-shadow: 0 0 0 3px currentColor;
+  transition: transform 0.15s;
+  -webkit-text-fill-color: #fff;
+}
+
+.m1 .dot { background: var(--orange); color: var(--orange); }
+.m2 .dot { background: var(--lime); color: var(--lime); -webkit-text-fill-color: #243041; }
+.m3 .dot { background: var(--green); color: var(--green); }
+.m4 .dot { background: var(--burgundy); color: var(--burgundy); }
+
+.station a:hover .dot { transform: scale(1.15); }
+
+.st-name { font-weight: 700; margin-top: 0.4rem; }
+.st-sub  { font-size: 0.8rem; color: #555; }
