@@ -2,6 +2,7 @@ from io import StringIO
 
 from Bio import SeqIO
 from Bio.Restriction import Analysis, RestrictionBatch
+from Bio.Seq import Seq
 
 ENZYMES = ["BsaI", "BsmBI", "BbsI", "EcoRI", "BamHI", "HindIII", "NotI", "XhoI"]
 
@@ -39,3 +40,21 @@ def parse_genbank(text):
     ]
 
     return general, features, sites
+
+def sequence_stats(sequence):
+    """
+    Returns length, GC content and restriction sites for a given sequence.
+    Used in plasmid search results.
+    """
+    seq = (sequence or "").upper()
+    length = len(seq)
+    if not length:
+        return 0, None, []
+    gc = round(100 * (seq.count("G") + seq.count("C")) / length, 1)
+    analysis = Analysis(RestrictionBatch(ENZYMES), Seq(seq), linear=False)  # séquence circulaire
+    sites = [
+        (str(enzyme), len(cuts))
+        for enzyme, cuts in sorted(analysis.full().items(), key=lambda kv: str(kv[0]))
+        if cuts
+    ]
+    return length, gc, sites
