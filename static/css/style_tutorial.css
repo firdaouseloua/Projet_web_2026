@@ -293,7 +293,7 @@
 
 .signup-btn:hover { background: #04a97a; }
 
-/* Campaign tutorial: because the form needs a user manual too  "Fuck it" :) */
+/* Campaign tutorial: because the form needs a user manual too :) */
 
 .campaign-guide h3 {
     color: var(--burgundy);
@@ -371,4 +371,107 @@
 
 .campaign-instructions li {
     padding: 0.35rem 0;
+}
+
+/* Responsive tutorial: the sidebar cannot sit on our content forever HEIN */
+
+.page-title,
+.page-subtitle {
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.step-nav {
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Move the timeline above the content on smaller screens */
+
+@media (max-width: 1400px) {
+
+    .summary {
+        position: static;
+        width: auto;
+        max-width: 800px;
+        margin: 1.5rem auto;
+        padding: 1rem;
+        background: #fff;
+        border-radius: 10px;
+        box-sizing: border-box;
+    }
+
+    .summary ol {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1rem;
+    }
+
+    .summary li {
+        flex: 1 1 110px;
+        padding-bottom: 0;
+    }
+
+    .summary li:not(:last-child)::before {
+        display: none;
+    }
+
+    .summary li a {
+        flex-direction: column;
+        text-align: center;
+        gap: 0.5rem;
+        font-size: 0.85rem;
+    }
+
+    .summary-dot {
+        width: 36px;
+        height: 36px;
+    }
+
+    .summary-back {
+        text-align: center;
+        margin-top: 1rem;
+    }
+}
+
+/* Even smaller screens deserve some love hihihi  */
+
+@media (max-width: 700px) {
+
+    .file-card {
+        grid-template-columns: 1fr;
+        row-gap: 0.75rem;
+    }
+
+    .file-card h3,
+    .file-card p,
+    .file-card code,
+    .file-card .download-btn {
+        grid-column: 1;
+        grid-row: auto;
+    }
+
+    .file-card .download-btn {
+        justify-self: start;
+    }
+
+    .page-title {
+        font-size: 1.6rem;
+    }
+
+    .page-subtitle {
+        font-size: 1rem;
+    }
+
+    .benefits {
+        grid-template-columns: 1fr;
+    }
+
+    .step-btn {
+        font-size: 0.85rem;
+        padding: 0.7rem 1rem;
+    }
 }
