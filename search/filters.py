@@ -56,7 +56,7 @@ def combine(qs):
     return reduce(operator.and_, qs)
 
 
-def search_plasmids(cleaned_data):
+def search_plasmids(cleaned_data, user):
     criteria = [
         filter_name(cleaned_data.get("name")),
         filter_motif(cleaned_data.get("motif")),
@@ -65,7 +65,14 @@ def search_plasmids(cleaned_data):
     ]
     criteria = [c for c in criteria if c is not None]
 
-    queryset = Plasmid.objects.order_by("name")
+    queryset = visible_plasmids(user).order_by("name")
     if not criteria:
         return queryset
     return queryset.filter(combine(criteria))
+
+
+def visible_plasmids(user):
+    q = Q(entries__is_public=True)
+    if user.is_authenticated:
+        q |= Q(entries__owner=user)
+    return Plasmid.objects.filter(pk__in=Plasmid.objects.filter(q).values("pk"))

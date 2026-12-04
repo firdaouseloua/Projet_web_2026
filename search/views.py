@@ -8,7 +8,7 @@ from django.db.models.functions import Cast, Length, Replace
 
 from .genbank_info import parse_genbank, sequence_stats, build_map
 from plasmids.models import Plasmid
-from .filters import search_plasmids
+from .filters import search_plasmids, visible_plasmids
 from .forms import PlasmidSearchForm
 from .genbank_info import parse_genbank
 
@@ -30,11 +30,11 @@ PIE_COLORS = {"A": "#fb6424", "C": "#7a8f1e", "G": "#037a58", "T": "#c0392b"}
 
 
 def search(request):
-    return render(request, "search/search.html", {"form": PlasmidSearchForm()})
+    return render(request, "search/search.html", {"form": PlasmidSearchForm(user=request.user)})
 
 
 def results(request):
-    form = PlasmidSearchForm(request.GET)
+    form = PlasmidSearchForm(request.GET, user=request.user)
     if not form.is_valid():
         return render(request, "search/search.html", {"form": form})
 
@@ -45,7 +45,7 @@ def results(request):
     if direction not in ("asc", "desc"):
         direction = "asc"
 
-    queryset = search_plasmids(form.cleaned_data).annotate(**_annotations(sort))
+    queryset = search_plasmids(form.cleaned_data, request.user).annotate(**_annotations(sort))
 
     field = SORT_FIELDS[sort]
     order = [field if direction == "asc" else f"-{field}"]
@@ -93,7 +93,7 @@ def results(request):
     })
 
 def plasmid_detail(request, pk):
-    plasmid = get_object_or_404(Plasmid, pk=pk)
+    plasmid = get_object_or_404(visible_plasmids(request.user), pk=pk)
     sequence = (plasmid.sequence or "").upper()
 
     composition = {b: sequence.count(b) for b in "ACGT"}
@@ -133,7 +133,7 @@ def plasmid_detail(request, pk):
     })
 
 def plasmid_fasta(request, pk):
-    plasmid = get_object_or_404(Plasmid, pk=pk)
+    plasmid = get_object_or_404(visible_plasmids(request.user), pk=pk)
     sequence = plasmid.sequence or ""
     body = "\n".join(sequence[i:i + LINE_WIDTH] for i in range(0, len(sequence), LINE_WIDTH))
     response = HttpResponse(f">{plasmid.name}\n{body}\n", content_type="text/plain")
