@@ -1,37 +1,50 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}Campaign Templates{% endblock %}
+{% block title %}{{ collection.name }}{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/style_collection.css' %}">
+{% endblock %}
 
 {% block content %}
-  <h1 class="list-title">Campaign Templates</h1>
+    <h1 class="collection-title">{{ collection.name }}</h1>
+    {% if collection.description %}
+        <p class="collection-description">{{ collection.description }}</p>
+    {% endif %}
 
-  <form method="get" class="search-bar" role="search">
-    <input type="search" name="q" value="{{ q }}" placeholder="🔍 Search a template" aria-label="Search a template">
-    <button type="submit" class="btn">Search</button>
-  </form>
+    <h2 class="collection-subtitle">Plasmids in this collection</h2>
 
-  <p><a class="btn" href="{% url 'plasmids:collection_list' %}">&larr; Go to Plasmid Collections</a></p>
+    <div class="table-card">
+        <table class="plasmid-table">
+            <thead>
+                <tr>
+                    <th>Identifier</th>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Length (bp)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in page %}
+                    <tr>
+                        <td>{{ entry.plasmid.identifier }}</td>
+                        <td><a href="{% url 'search:plasmid_detail' entry.plasmid.pk %}">{{ entry.plasmid.name }}</a></td>
+                        <td><span class="type-badge">{{ entry.plasmid.plasmid_type|default:"-" }}</span></td>
+                        <td>{{ entry.plasmid.sequence|length }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="4">No plasmid in this collection.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 
-  <div class="collection-list">
-    {% for template in page %}
-      <article class="collection-card">
-        <h2>{{ template.name }}</h2>
-        {% if template.description %}<p>{{ template.description }}</p>{% endif %}
-        <div class="collection-meta">
-          {% if template.is_public %}
-            <span class="badge public">PUBLIC</span>
-          {% else %}
-            <span class="badge private">PRIVATE</span>
-          {% endif %}
-          {% if template.file %}
-            <a class="btn card-download" href="{% url 'plasmids:template_download' template.pk %}">⬇ Download</a>
-          {% endif %}
-        </div>
-      </article>
-    {% empty %}
-      <p>No available template for the moment.</p>
-    {% endfor %}
-  </div>
+    {% include "partials/_pagination.html" %}
 
-  {% include "partials/_pagination.html" %}
+    <p class="back">
+        <a class="btn btn-back" href="{% url 'plasmids:collection_list' %}">&larr; Back to collections</a>
+    </p>
 {% endblock %}
