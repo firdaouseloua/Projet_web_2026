@@ -14,3 +14,5 @@ README_files/
 
 # Own local data
 data_web
+
+.env
