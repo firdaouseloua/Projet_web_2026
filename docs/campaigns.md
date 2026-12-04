@@ -31,7 +31,8 @@ insillyclo simulate --help
 python manage.py runserver
 ```
 
-Open http://127.0.0.1:8000/campaigns/.
+With the local server running, open the
+[campaign simulation page](http://127.0.0.1:8000/campaigns/).
 
 The project dependencies are in `requirements.txt`. The Campaigns app also uses `openpyxl` to check Excel files. At the time of writing, InSillyClo is not pinned to a specific version in the requirements file.
 
@@ -218,14 +219,86 @@ The tests cover valid and invalid inputs, CLI argument construction, simulation 
 
 Some tests mock the InSillyClo subprocess or runner. This makes it possible to test the Django integration without running a real cloning simulation every time. I used real simulations through the website as an additional check.
 
-## 12. User tutorial
+## 12. Testing in a fresh environment
 
-Steps 3 and 4 of the tutorial explain how to configure a simulation and download or reuse the results. They include starter files, screenshots of the actual website, descriptions of the optional settings and troubleshooting tips.
+During development, I was using Django 6.1.3, while
+the project's requirements specified Django 5.2.
 
-- Step 3: http://127.0.0.1:8000/tutorial/step3/
-- Step 4: http://127.0.0.1:8000/tutorial/step4/
+I wanted to check that someone cloning the repository
+could also install and run the project without using
+my existing environment.
 
-## 13. Current limitations
+I created a separate virtual environment and installed
+the dependencies from requirements.txt.
+
+| Dependency | Development environment | Fresh environment |
+|---|---|---|
+| Python | 3.12.3 | 3.12.3 |
+| Django | 6.1.3 | 5.2.20 |
+| InSillyClo | 1.1.0 | 1.1.0 |
+| openpyxl | 3.1.5 | 3.1.5 |
+| Biopython | 1.88 | 1.88 |
+
+All 89 tests passed in both environments.
+No dependency conflicts or missing migrations were detected.
+
+I also ran the Venus example through the website using
+the fresh environment, with a default concentration of
+200 ng/µL and no advanced parameters.
+
+The simulation generated:
+
+- 4 GenBank files
+- 7 CSV files
+- 4 JSON files
+
+The downloaded ZIP contained all 15 expected files.
+I checked the archive and parsed the four GenBank files
+using Biopython.
+
+| Plasmid | Sequence length | Topology |
+|---|---:|---|
+| pSA001 | 3906 bp | Circular |
+| pSA002 | 3926 bp | Circular |
+| pSA003 | 3926 bp | Circular |
+| pSA004 | 3926 bp | Circular |
+
+This test was useful because some of the automated tests
+mock the InSillyClo command. Running an actual simulation
+also allowed me to check the CLI integration and the
+downloaded results.
+
+The existing local database and system libraries were
+reused, so this was a fresh Python environment test,
+not a completely fresh machine installation.
+
+I kept the existing Django requirement and pinned
+InSillyClo and openpyxl to the versions used during
+these tests.
+
+## 13. User tutorial
+
+Steps 3 and 4 of the tutorial explain how to configure
+a simulation and download or reuse the results.
+
+They include starter files, screenshots of the website,
+explanations of the optional settings and troubleshooting tips.
+
+To access the tutorial locally, start the Django server:
+
+```bash
+python manage.py runserver
+```
+
+Then open:
+
+- [Step 3 - Run your first simulation](http://127.0.0.1:8000/tutorial/step3/)
+- [Step 4 - Save and reuse your results](http://127.0.0.1:8000/tutorial/step4/)
+
+These links only work when the Django server is running
+locally on port 8000.
+
+## 14. Current limitations
 
 - Simulations run synchronously, so the user has to wait for the request to finish.
 - Results are temporary and there is no permanent campaign history.

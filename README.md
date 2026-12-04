@@ -53,7 +53,8 @@ Start the website:
 python manage.py runserver
 ```
 
-Open http://127.0.0.1:8000/ in your browser.
+Once the Django server is running, open
+[PlaSSSmid](http://127.0.0.1:8000/) in your browser.
 
 To run the Django tests:
 
