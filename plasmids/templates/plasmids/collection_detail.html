@@ -8,6 +8,24 @@
 {% endblock %}
 
 {% block content %}
+<style>
+    .table-scroll {
+        max-height: 80vh;
+        overflow-y: auto;
+        border: 1px solid #c9ced3;
+    }
+    .plasmid-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+    }
+    #loading {
+        padding: .75rem;
+        text-align: center;
+        opacity: .7;
+    }
+</style>
+
     <h1 class="collection-title">{{ collection.name }}</h1>
     {% if collection.description %}
         <p class="collection-description">{{ collection.description }}</p>
@@ -15,7 +33,7 @@
 
     <h2 class="collection-subtitle">Plasmids in this collection</h2>
 
-    <div class="table-card">
+    <div id="box" class="table-card table-scroll">
         <table class="plasmid-table">
             <thead>
                 <tr>
@@ -25,7 +43,7 @@
                     <th>Length (bp)</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody id="list">
                 {% for entry in page %}
                     <tr>
                         <td>{{ entry.plasmid.identifier }}</td>
@@ -40,11 +58,56 @@
                 {% endfor %}
             </tbody>
         </table>
+
+        {% if page.has_next %}
+            <div id="loading" data-next="{{ page.next_page_number }}"> ...Loading... </div>
+        {% endif %}
     </div>
 
-    {% include "partials/_pagination.html" %}
+    <noscript>{% include "partials/_pagination.html" %}</noscript>
 
     <p class="back">
         <a class="btn btn-back" href="{% url 'plasmids:collection_list' %}">&larr; Back to collections</a>
     </p>
+
+<script>
+    (function () {
+        const box = document.getElementById("box");
+        const loading = document.getElementById("loading");
+        const list = document.getElementById("list");
+
+        if (!loading) return;
+
+        let next = Number(loading.dataset.next);
+        let isLoading = false;
+
+        const observer = new IntersectionObserver(async (entries) => {
+            if (!entries[0].isIntersecting || isLoading) return;
+            isLoading = true;
+            try {
+                const params = new URLSearchParams(window.location.search);
+                params.set("page", next);
+
+                const res = await fetch("?" + params.toString());
+                if (!res.ok) throw new Error(res.status);
+
+                const doc = new DOMParser().parseFromString(await res.text(), "text/html");
+                list.append(...doc.querySelectorAll("#list > tr"));
+
+                const nextLoading = doc.getElementById("loading");
+                if (nextLoading) {
+                    next = Number(nextLoading.dataset.next);
+                    isLoading = false;
+                } else {
+                    observer.disconnect();
+                    loading.remove();
+                }
+            } catch (err) {
+                isLoading = false;
+            }
+        }, { root: box, rootMargin: "100px" });
+
+        observer.observe(loading);
+    })();
+</script>
 {% endblock %}

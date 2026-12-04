@@ -8,37 +8,185 @@
 {% endblock %}
 
 {% block content %}
-  <h1 class="tpl-title">Plasmid Collections</h1>
-  <p class="tpl-subtitle">Browse the collections and explore their plasmids</p>
+<style>
+    .table-scroll { max-height: 80vh; overflow-y: auto; border: 1px solid #c9ced3; }
+    #loading { padding: .75rem; text-align: center; opacity: .7; }
 
-  <form method="get" class="search-bar" role="search">
-    <input type="search" name="q" value="{{ q }}" placeholder="🔍 Search a collection" aria-label="Search a collection">
+    #box { width: min(95vw, 1650px); max-width: none; margin-left: calc(50% - min(95vw, 1650px) / 2); border: none; }
+
+    #list { display: flex; flex-direction: column; gap: 1.25rem; padding: .5rem .25rem 1rem; }
+    #list .tpl-card {
+        display: grid;
+        grid-template-columns: 510px 1fr auto;
+        align-items: center;
+        gap: 1.75rem;
+        width: auto;
+        min-height: 0;
+        padding: 1.4rem 1.75rem;
+        text-align: left;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    #list .tpl-left {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .75rem;
+    }
+    #list .tpl-badge { position: static; margin: 0; white-space: nowrap; }
+    #list .tpl-card h2 { margin: 0; font-size: 1.4rem; width: auto; }
+    #list .tpl-card:hover h2 { text-decoration: underline; }
+
+    #list .tpl-badge.count {
+        background-color: #e67e22;
+        color: #ffffff;
+        text-decoration: none;
+        transition: background-color .15s ease;
+    }
+
+    #list .tpl-description {
+        margin: 0;
+        font-size: 1.05rem;
+        line-height: 1.7;}
+
+    #list .tpl-footer { margin: 0; text-align: right; }
+
+    @media (max-width: 900px) {
+        #list .tpl-card { grid-template-columns: 1fr; gap: 1rem; }
+        #list .tpl-description { padding-left: 0; border-left: none; }
+        #list .tpl-footer { text-align: left; }
+    }
+</style>
+
+  <h1 class="tpl-title">Plasmid Collections</h1>
+  <p class="tpl-subtitle">Browse plasmid collections and download their correspondance tables</p>
+
+  <form method="get" class="search-bar" style="width: 100%; max-width: 850px;" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search collections or plasmids by terms separated with ' ; ' e.g. SPaga2; SPsrl1" aria-label="Search a collection">
     <button type="submit" class="btn">Search</button>
   </form>
+    {% if user.is_authenticated %}
+      <a class="btn" href="{% url 'plasmids:collection_create' %}">+ New Private Collection</a>
+    {% else %}
+      <span class="btn disabled" aria-disabled="true" title="You must be logged in to create a collection">Create Private Collection</span>
+      <span class="tpl-hint">
+        <a href="{% url 'login' %}?next={% url 'plasmids:collection_create' %}">Log in</a> to create a collection.
+      </span>
+    {% endif %}
+    <p><a class="btn" href="{% url 'plasmids:template_list' %}">Go to Campaign Templates &rarr;</a></p>
 
-  <p><a class="btn" href="{% url 'plasmids:template_list' %}">Go to Campaign Templates &rarr;</a></p>
+  <div id="box" class="table-scroll">
+    <div id="list" class="tpl-grid">
+      {% for collection in page %}
+        <a href="{% url 'plasmids:collection_detail' collection.pk %}" class="tpl-card">
+          <div class="tpl-left">
+            <h2>{{ collection.name }}</h2>
+            {% if collection.is_public %}
+              <span class="tpl-badge public">PUBLIC</span>
+            {% else %}
+              <span class="tpl-badge private">PRIVATE</span>
+            {% endif %}
+            <span class="tpl-badge count">
+              {{ collection.n_plasmid }} plasmid{{ collection.n_plasmid|pluralize }}
+            </span>
+          </div>
 
-  <div class="tpl-grid">
-    {% for collection in page %}
-      <article class="tpl-card">
-        {% if collection.is_public %}
-          <span class="tpl-badge public">PUBLIC</span>
-        {% else %}
-          <span class="tpl-badge private">PRIVATE</span>
-        {% endif %}
+          <p class="tpl-description">
+            {% if collection.description %}
+              {% if collection.description|length > 100 %}
+                <span class="desc_short">{{ collection.description|truncatechars:100 }}</span>
+                <span class="desc_full" hidden>{{ collection.description }}</span>
+                <button type="button" class="show_desc" style="background: none; border: none; padding: 0; font: inherit; color: var(--burgundy, #800020); text-decoration: underline; cursor: pointer;">Show</button>
+              {% else %}
+                {{ collection.description }}
+              {% endif %}
+            {% else %}
+              No description available.
+            {% endif %}
+          </p>
 
-        <h2><a href="{% url 'plasmids:collection_detail' collection.pk %}">{{ collection.name }}</a></h2>
-        <p class="tpl-description">{{ collection.description|default:"No description." }}</p>
+          <div class="tpl-footer">
+            <button type="button" class="btn tpl-btn download-btn" data-url="{% url 'plasmids:correspondance_table_download' collection.pk %}">⬇ Correspondance Table</button>
+          </div>
+        </a>
+      {% empty %}
+        <p>No available collection at the moment.</p>
+      {% endfor %}
+    </div>
 
-        <div class="tpl-footer">
-          <p class="tpl-count"><strong>{{ collection.n_plasmid }}</strong> plasmid{{ collection.n_plasmid|pluralize }}</p>
-          <a class="btn" href="{% url 'plasmids:collection_detail' collection.pk %}">View collection →</a>
-        </div>
-      </article>
-    {% empty %}
-      <p>No available collection for the moment.</p>
-    {% endfor %}
+    {% if page.has_next %}
+      <div id="loading" data-next="{{ page.next_page_number }}" data-q="{{ q }}"> ...Loading... </div>
+    {% endif %}
   </div>
 
-  {% include "partials/_pagination.html" %}
+  <button type="button" id="expend" hidden></button>
+  <noscript>{% include "partials/_pagination.html" %}</noscript>
+
+<script>
+    (function(){
+        const box = document.getElementById("box");
+        const expend = document.getElementById("expend");
+        expend.addEventListener("click", () => {
+            const open = box.classList.toggle("expended");
+            expend.textContent = open ? "collapse table" : "expend table";
+        });
+
+        const loading = document.getElementById("loading");
+        const list = document.getElementById("list");
+
+        list.addEventListener("click", (e) => {
+            const dlBtn = e.target.closest(".download-btn");
+            if (dlBtn) {
+                e.preventDefault();
+                window.location.href = dlBtn.dataset.url;
+                return;
+            }
+
+            const btn = e.target.closest(".show_desc");
+            if (!btn) return;
+
+            e.preventDefault();
+            const card = btn.closest(".tpl-card");
+            const shortSpan = card.querySelector(".desc_short");
+            const fullSpan = card.querySelector(".desc_full");
+            const showingFull = fullSpan.hidden;
+
+            shortSpan.hidden = showingFull;
+            fullSpan.hidden = !showingFull;
+            btn.textContent = showingFull ? "Hide" : "Show";
+        });
+
+        if (!loading) return;
+        const q = loading.dataset.q;
+        let next = Number(loading.dataset.next);
+        let is_loading = false;
+
+        const observer = new IntersectionObserver(async (entries) => {
+            if (!entries[0].isIntersecting || is_loading) return;
+            is_loading = true;
+            try {
+                const params = new URLSearchParams({ page: next });
+                if (q) params.set("q", q);
+                const res = await fetch("?" + params.toString());
+                if (!res.ok) throw new Error(res.status);
+                const doc = new DOMParser().parseFromString(await res.text(), "text/html");
+                list.append(...doc.querySelectorAll("#list > .tpl-card"));
+                const nextloading = doc.getElementById("loading");
+                if (nextloading) {
+                    next = Number(nextloading.dataset.next);
+                    is_loading = false;
+                } else {
+                    observer.disconnect();
+                    loading.remove();
+                }
+            } catch (err) {
+                is_loading = false;
+            }
+        }, { root: box, rootMargin: "100px" });
+
+        observer.observe(loading);
+    })();
+</script>
 {% endblock %}

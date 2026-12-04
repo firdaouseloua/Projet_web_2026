@@ -1,5 +1,7 @@
 from django.db import models
 from django.conf import settings
+from django.core.exceptions import ValidationError
+from plasmids.template_description import parse_template, extract_template_desc, extract_xlxs
 
 class Plasmid(models.Model):
     identifier = models.CharField(max_length=255)  # plasmid identifier 
@@ -72,9 +74,42 @@ class CampaignTemplate(models.Model):
     is_public = models.BooleanField(default=False)
     file = models.FileField(upload_to="templates/", blank=True)
 
+    template_name = models.CharField(max_length=255, blank=True)
+    restriction_enzyme = models.CharField(max_length=255, blank=True, db_index=True)
+    separator = models.CharField(max_length=255, blank=True)
+    parts = models.JSONField(default=list, blank=True)
+    output_plasmid_id = models.JSONField(default=list, blank=True)
+
     class Meta:
         constraints = [models.UniqueConstraint(fields=["name", "owner"], name="unique_campaign_template_per_owner"), 
                        models.UniqueConstraint(fields=["name"], condition=models.Q(owner__isnull=True), name="unique_public_campaign_template_name")]
 
+    def _template_is_modified(self):
+        if not self.pk:
+            return bool(self.file)
+        old_file = (CampaignTemplate.objects.filter(pk=self.pk).values_list("file", flat=True).first())
+        return bool(self.file) and self.file.name != old_file
+
+    def _description_missing(self):
+        return not (self.template_name or self.restriction_enzyme or self.separator or self.parts or self.output_plasmid_id)
+
+    def _read_self(self):
+        for field, value in parse_template(extract_template_desc(self.file)).items():
+            setattr(self, field, value)
+
+    def clean(self):
+        super().clean()
+        if self.file and (self._template_is_modified() or self._description_missing()):
+            try:
+                self._read_self()
+            except ValidationError as e:
+                raise ValidationError({"file": e.message})
+    
+    def save(self, *args, **kwargs):
+        if self.file and (self._template_is_modified() or self._description_missing()):
+            self._read_self()
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return self.name
+
