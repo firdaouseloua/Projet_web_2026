@@ -1,37 +1,38 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}Campaign Templates{% endblock %}
+{% block title %}{{ collection.name }}{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/style_collection.css' %}">
+{% endblock %}
 
 {% block content %}
-  <h1 class="list-title">Campaign Templates</h1>
+    <h1>Campaign Templates</h1>
 
-  <form method="get" class="search-bar" role="search">
-    <input type="search" name="q" value="{{ q }}" placeholder="Search a template" aria-label="Search a template">
-    <button type="submit" class="btn">Search</button>
-  </form>
-
-  <p><a class="btn" href="{% url 'plasmids:collection_list' %}">&larr; Go to Plasmid Collections</a></p>
-
-  <div class="collection-list">
+    <form method="get" class="search-bar" role="search">
+        <input type="search" name="q" value="{{ q }}" placeholder=" Search a template" aria-label="Search a template">
+        <button type="submit" class="btn">Search</button>
+    </form>
+    <a href="{% url 'plasmids:collection_list' %}">
+            <a class="btn" href="{% url 'plasmids:collection_list' %}">&larr; Go to Plasmid Collections</a>
+    </a>
     {% for template in page %}
-      <article class="collection-card">
-        <h2>{{ template.name }}</h2>
-        {% if template.description %}<p>{{ template.description }}</p>{% endif %}
-        <div class="collection-meta">
-          {% if template.is_public %}
-            <span class="badge public">PUBLIC</span>
-          {% else %}
-            <span class="badge private">PRIVATE</span>
-          {% endif %}
-          {% if template.file %}
-            <a class="btn card-download" href="{% url 'plasmids:template_download' template.pk %}">⬇ Download</a>
-          {% endif %}
+        <div>
+            <h2>{{ template.name }}</h2>
+            {% if template.description %}
+                <p>{{ template.description }}</p>
+            {% endif %}
+            <p>
+                {% if template.is_public %}<b>PUBLIC</b>{% else %}<b>PRIVATE</b>{% endif %}
+                {% if template.file %}
+                    · <a href="{% url 'plasmids:template_download' template.pk %}">Download</a>
+                {% endif %}
+            </p>
         </div>
-      </article>
     {% empty %}
-      <p>No available template for the moment.</p>
+        <p>No available template for the moment.</p>
     {% endfor %}
-  </div>
 
-  {% include "partials/_pagination.html" %}
+    {% include "partials/_pagination.html" %}
 {% endblock %}
