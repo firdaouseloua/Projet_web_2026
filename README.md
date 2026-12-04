@@ -35,8 +35,6 @@ sudo apt install -y libcairo2-dev python3-dev
 Set up the database and import the public collections:
 
 ```bash
-python manage.py check
-python manage.py makemigrations --check --dry-run
 python manage.py migrate
 python manage.py init_public_collections
 ```
