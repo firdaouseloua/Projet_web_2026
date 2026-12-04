@@ -41,6 +41,56 @@
   display: flex;
 }
 
+.account-dropdown {
+  position: relative;
+}
+
+.account-dropdown > summary {
+  list-style: none;
+}
+
+.account-dropdown > summary::-webkit-details-marker {
+  display: none;
+}
+
+.account-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 0.75rem);
+  right: 0;
+  z-index: 2100;
+  min-width: 220px;
+  padding: 0.5rem;
+  border-radius: 8px;
+  background: var(--burgundy-dark);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.account-dropdown-menu a,
+.account-dropdown-menu .menu-link {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.account-dropdown-menu a:hover,
+.account-dropdown-menu .menu-link:hover {
+  background: #c3a6ad;
+  color: #4a2214;
+}
+
+.account-dropdown-menu form {
+  display: block;
+}
+
 .account-link,
 button.account-link {
   appearance: none;

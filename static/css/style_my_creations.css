@@ -1,0 +1,117 @@
+.creations {
+  max-width: 800px;
+  margin: 2rem auto;
+  text-align: left;
+}
+
+.creations-title {
+  text-align: center;
+  font-family: cursive, "Brush Script MT", sans-serif;
+  color: var(--burgundy);
+  margin: 0 0 0.3rem;
+}
+
+.creations-subtitle {
+  text-align: center;
+  color: #6b5b57;
+  margin: 0 0 2rem;
+}
+
+.creations-block { margin-bottom: 2.5rem; }
+
+.creations-block h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--burgundy);
+  margin: 0 0 1rem;
+}
+
+.creations-block .count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.8rem;
+  height: 1.8rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--burgundy);
+  color: #fff;
+  font-size: 0.9rem;
+}
+
+.creations-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.creation-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  background: #fff;
+  border-radius: 10px;
+  border-left: 8px solid var(--card-color, var(--burgundy));
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.creation-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+}
+
+.creation-card:nth-child(3n+1) { --card-color: #fb8b24; }
+.creation-card:nth-child(3n+2) { --card-color: #c5d86d; }
+.creation-card:nth-child(3n)   { --card-color: #04a777; }
+
+.creation-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.creation-name {
+  font-weight: 700;
+  color: var(--burgundy);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+a.creation-name:hover { text-decoration: underline; }
+
+.creation-meta {
+  font-size: 0.9rem;
+  color: #6b5b57;
+}
+
+.creation-btn {
+  flex-shrink: 0;
+  padding: 0.6rem 1.1rem;
+  background: var(--burgundy);
+  color: #fff;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.creation-btn:hover { background: #b10e37; }
+
+.creations-empty {
+  padding: 1rem 1.25rem;
+  background: #fff8eb;
+  border-left: 5px solid #fb8b24;
+  border-radius: 6px;
+  color: #243041;
+}
+
+@media (max-width: 600px) {
+  .creation-card { flex-direction: column; align-items: flex-start; }
+}

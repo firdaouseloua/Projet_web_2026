@@ -1,7 +1,9 @@
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count
 from django.shortcuts import redirect, render
+from plasmids.models import CampaignTemplate, Collection
 from .forms import RegisterForm, LoginForm
 
 def home(request):
@@ -50,3 +52,19 @@ def welcome(request):
 @login_required
 def dashboard(request):
     return render(request, "accounts/dashboard.html")
+
+
+@login_required
+def my_creations(request):
+    collections = (
+        Collection.objects.filter(owner=request.user)
+        .annotate(plasmid_count=Count("entries", distinct=True))
+        .order_by("name")
+    )
+    campaign_templates = CampaignTemplate.objects.filter(
+        owner=request.user
+    ).order_by("name")
+    return render(request, "accounts/my_creations.html", {
+        "collections": collections,
+        "campaign_templates": campaign_templates,
+    })

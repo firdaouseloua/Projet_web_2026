@@ -3,6 +3,7 @@ from django.test import Client, TestCase
 from django.urls import reverse
 
 from .forms import RegisterForm
+from plasmids.models import CampaignTemplate, Collection
 
 
 Utilisateur = get_user_model()
@@ -269,5 +270,76 @@ class UserModelTests(TestCase):
 
         self.assertTrue(admin.is_staff)
         self.assertTrue(admin.is_superuser)
+
+
+class MyCreationsTests(TestCase):
+    def setUp(self):
+        self.user = Utilisateur.objects.create_user(
+            email="current@example.com",
+            password="Existing-password-490!",
+            first_name="Current",
+            last_name="User",
+        )
+        self.other_user = Utilisateur.objects.create_user(
+            email="other@example.com",
+            password="Existing-password-490!",
+            first_name="Other",
+            last_name="User",
+        )
+
+    def test_account_icon_routes_anonymous_user_to_login_and_shows_menu_when_logged_in(self):
+        anonymous_response = self.client.get(reverse("home"))
+        self.assertContains(
+            anonymous_response,
+            f'href="{reverse("login")}" title="Login" aria-label="Login"',
+        )
+
+        self.client.force_login(self.user)
+        authenticated_response = self.client.get(reverse("home"))
+        self.assertContains(authenticated_response, '<details class="account-dropdown">')
+        self.assertContains(
+            authenticated_response,
+            f'href="{reverse("my_creations")}"',
+        )
+
+    def test_my_creations_requires_login(self):
+        response = self.client.get(reverse("my_creations"))
+
+        self.assertRedirects(
+            response,
+            f"{reverse('login')}?next={reverse('my_creations')}",
+        )
+
+    def test_my_creations_only_lists_collections_and_templates_owned_by_user(self):
+        Collection.objects.create(
+            name="My collection", owner=self.user, is_public=False
+        )
+        Collection.objects.create(
+            name="Other collection", owner=self.other_user, is_public=True
+        )
+        CampaignTemplate.objects.create(
+            name="My template", owner=self.user, is_public=False
+        )
+        CampaignTemplate.objects.create(
+            name="Other template", owner=self.other_user, is_public=True
+        )
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("my_creations"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [collection.name for collection in response.context["collections"]],
+            ["My collection"],
+        )
+        self.assertEqual(
+            [
+                campaign_template.name
+                for campaign_template in response.context["campaign_templates"]
+            ],
+            ["My template"],
+        )
+        self.assertNotContains(response, "Other collection")
+        self.assertNotContains(response, "Other template")
 
         
