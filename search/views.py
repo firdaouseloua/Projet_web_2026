@@ -6,7 +6,7 @@ from django.shortcuts import render, get_object_or_404
 from django.db.models import FloatField, Value
 from django.db.models.functions import Cast, Length, Replace
 
-from .genbank_info import parse_genbank, sequence_stats
+from .genbank_info import parse_genbank, sequence_stats, build_map
 from plasmids.models import Plasmid
 from .filters import search_plasmids
 from .forms import PlasmidSearchForm
@@ -129,6 +129,7 @@ def plasmid_detail(request, pk):
         "features": features,
         "sites": sites,
         "pie": pie,
+        "seqmap": build_map(length, features, sites),
     })
 
 def plasmid_fasta(request, pk):
