@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My creations - PlaSSSmid{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/style_my_creations.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="creations">
+
+  <h1 class="creations-title">My creations</h1>
+  <p class="creations-subtitle">Your private collections and campaign templates</p>
+
+  <section class="creations-block">
+    <h2>
+      My collections
+      <span class="count">{{ collections|length }}</span>
+    </h2>
+
+    {% if collections %}
+      <ul class="creations-list">
+        {% for collection in collections %}
+          <li class="creation-card">
+            <div class="creation-info">
+              <a class="creation-name" href="{% url 'plasmids:collection_detail' collection.pk %}">
+                {{ collection.name }}
+              </a>
+              <span class="creation-meta">
+                {{ collection.plasmid_count }} plasmid{{ collection.plasmid_count|pluralize }}
+              </span>
+            </div>
+            <a class="creation-btn" href="{% url 'plasmids:collection_detail' collection.pk %}">Open</a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="creations-empty">You have not created any collections yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="creations-block">
+    <h2>
+      My campaign templates
+      <span class="count">{{ campaign_templates|length }}</span>
+    </h2>
+
+    {% if campaign_templates %}
+      <ul class="creations-list">
+        {% for campaign_template in campaign_templates %}
+          <li class="creation-card">
+            <div class="creation-info">
+              <span class="creation-name">{{ campaign_template.name }}</span>
+              {% if not campaign_template.file %}
+                <span class="creation-meta">No file available</span>
+              {% endif %}
+            </div>
+            {% if campaign_template.file %}
+              <a class="creation-btn" href="{% url 'plasmids:template_download' campaign_template.pk %}">Download</a>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="creations-empty">You have not created any campaign templates yet.</p>
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}
