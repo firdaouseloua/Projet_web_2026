@@ -84,19 +84,27 @@ class CampaignTemplate(models.Model):
         constraints = [models.UniqueConstraint(fields=["name", "owner"], name="unique_campaign_template_per_owner"), 
                        models.UniqueConstraint(fields=["name"], condition=models.Q(owner__isnull=True), name="unique_public_campaign_template_name")]
 
+    ## redefine usual function during creation/update to automatically generate
+    ## of a template
+
+    ## check if the template is new or modified
     def _template_is_modified(self):
         if not self.pk:
             return bool(self.file)
         old_file = (CampaignTemplate.objects.filter(pk=self.pk).values_list("file", flat=True).first())
         return bool(self.file) and self.file.name != old_file
 
+    ## check if the description is missing
     def _description_missing(self):
         return not (self.template_name or self.restriction_enzyme or self.separator or self.parts or self.output_plasmid_id)
 
+    ## reading its own information by parsing the template file of the Template object
+    ## parse_template returns a dictionnary as such it assign the template object field by matching keys and values
     def _read_self(self):
         for field, value in parse_template(extract_template_desc(self.file)).items():
             setattr(self, field, value)
 
+    ## redefine clean and save to make the description on save/creation/update
     def clean(self):
         super().clean()
         if self.file and (self._template_is_modified() or self._description_missing()):

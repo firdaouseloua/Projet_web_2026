@@ -32,6 +32,10 @@ from openpyxl.styles import Border, Font, PatternFill, Side
 #     )
 
 def collection_list(request):
+    """    Retrieve all the templates to display, allow a detail search looking at the template
+    information whether it is in its description, name or whatever
+    pagination is built in to not overwork the display
+    """
     collection = Collection.objects.filter(is_visible(request.user))
     req = request.GET.get("q", "").strip()
     if req:
@@ -66,6 +70,9 @@ def collection_list(request):
 #     )
 
 def collection_detail(request, pk):
+    """
+    Retrieve collection information to display in its own page
+    """
     collection = get_object_or_404(Collection.objects.filter(is_visible(request.user)), pk=pk)
     entries = collection.entries.select_related("plasmid").defer("plasmid__sequence", "plasmid__genbank").order_by("plasmid__identifier")
     page = Paginator(entries, 50).get_page(request.GET.get("page"))
@@ -75,6 +82,9 @@ def collection_detail(request, pk):
                    "page": page})
 
 def template_list(request):
+    """
+    similarly to plasmids collection but for template
+    """
     template = CampaignTemplate.objects.filter(is_visible(request.user))
     req = request.GET.get("q", "").strip().lower()
     if req:
@@ -103,6 +113,8 @@ def is_visible(user):
 
 @login_required
 def template_dw(request, pk):
+    """
+    Allow the download of the template given that the user is logged in"""
     template = get_object_or_404(CampaignTemplate.objects.filter(is_visible(request.user)), pk=pk)
     if not template.file:
         raise Http404
@@ -113,6 +125,9 @@ def template_dw(request, pk):
 
 @login_required
 def collection_dw(request, pk):
+    """
+    Allow the download of the correspondance table of a given plasmid collection
+    """
     collection = get_object_or_404(Collection.objects.filter(is_visible(request.user)), pk=pk)
     csv_file = HttpResponse(headers={"Content-disposition": f'attachment; filename="{collection.name}.csv"'})
     writer = csv.writer(csv_file, delimiter=";")
@@ -121,11 +136,17 @@ def collection_dw(request, pk):
     return csv_file
 
 def get_all_plasmids(user):
+    """
+    Retrieve every findable plasmids to the current user
+    """
     plasmids = CollectionPlasmid.objects.filter(Q(collection__is_public=True) | Q(collection__owner=user))
     return Plasmid.objects.filter(pk__in=plasmids.values("plasmid_id"))
 
 @login_required
 def collection_create(request):
+    """
+    Allow the creation of new private collection of plasmids
+    """
     available = get_all_plasmids(request.user)
     if request.method == "POST":
         name = request.POST.get("name", "").strip()[:255]
@@ -166,6 +187,9 @@ def collection_create(request):
 
 @login_required
 def template_create(request):
+    """
+    Create a hardcoded template exactly matching Insillyclo template format
+    """
     if request.method == "POST":
         enzyme = request.POST.get("restriction_enzyme", "").strip()
         name = request.POST.get("name", "").strip()[:255]
@@ -285,8 +309,7 @@ def template_create(request):
                 name=dup_name,
                 owner=request.user,
                 is_public=False,
-                file=xlsx_file,
-            )
+                file=xlsx_file)
         except ValidationError as e:
             return render(request, "plasmids/template_create.html", {"errors": e.messages}, status=400)
 

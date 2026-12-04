@@ -4,6 +4,7 @@ import random
 
 class Command(BaseCommand):
     def handle(self, *args, **options):
+
         seed = random.Random(2004) 
         ncollection = 1000
         ntemplate = 300

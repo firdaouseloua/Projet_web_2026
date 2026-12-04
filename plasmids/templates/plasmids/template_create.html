@@ -45,7 +45,7 @@
     <div id="parts"></div>
 
     <div>
-      <button type="submit" class="btn">⬇ Generate &amp; Download .xlsx</button>
+      <button type="submit" class="btn">⬇ Create &amp; Download .xlsx</button>
     </div>
   </form>
 
@@ -55,12 +55,12 @@
 
   function renderParts() {
     const n = Math.max(1, Math.min(30, Number(countInput.value) || 1));
-    const old = [...container.querySelectorAll(".part-item")].map(el => ({
-      name: el.querySelector('[name="part_name"]').value,
-      types: el.querySelector('[name="part_types"]').value,
-      opt: el.querySelector('[name="is_optional"]').value,
-      inOut: el.querySelector('[name="in_output_name"]').value,
-      sep: el.querySelector('[name="part_separator"]').value,
+    const old = [...container.querySelectorAll(".part-item")].map(element => ({
+      name: element.querySelector('[name="part_name"]').value,
+      types: element.querySelector('[name="part_types"]').value,
+      opt: element.querySelector('[name="is_optional"]').value,
+      inOut: element.querySelector('[name="in_output_name"]').value,
+      sep: element.querySelector('[name="part_separator"]').value,
     }));
 
     container.innerHTML = "";
