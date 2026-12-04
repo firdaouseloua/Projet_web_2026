@@ -1,112 +1,152 @@
-## Membres du projet :
+# PlaSSSmid
+
+PlaSSSmid is a web application for working with plasmids and simulating cloning campaigns. It was developed as part of our M2 BIBS-IA web project. We use Django for the website and InSillyClo for the cloning simulations.
+
+## Team members
+
 - Firdaous ELOUADI
 - Klervi INIZAN
 - Franck PAN
 - Eloïse DUBOIS-DELALOGE
 
+## Project repository
 
-## Url du projet : 
 https://github.com/firdaouseloua/Projet_web_2026
 
+## Installation and launch
 
-## Commandes à éxécuter :
-git clone https://github.com/firdaouseloua/Projet_web_2026 \
-virtualenv .venv      (si besoin) \
-source .venv/bin/activate \
-sudo apt update \
-sudo apt install -y libcairo2-dev python3-dev (si problème avec pip install) \
-pip install -r requirements.txt \
-python manage.py check \
-python manage.py makemigrations --check --dry-run \
-python manage.py migrate \
-python manage.py init_public_collections \
-python manage.py generate_test_data \
+Clone the repository and create a virtual environment:
+
+```bash
+git clone https://github.com/firdaouseloua/Projet_web_2026.git
+cd Projet_web_2026
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+If the installation fails because of missing system dependencies on Ubuntu or WSL, try installing these packages before running `pip install` again:
+
+```bash
+sudo apt update
+sudo apt install -y libcairo2-dev python3-dev
+```
+
+Set up the database and import the public collections:
+
+```bash
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py migrate
+python manage.py init_public_collections
+```
+
+To generate additional data for testing the application with a larger database:
+
+```bash
+python manage.py generate_test_data
+```
+
+Start the website:
+
+```bash
 python manage.py runserver
+```
 
+Once the Django server is running, open
+[PlaSSSmid](http://127.0.0.1:8000/) in your browser.
 
+To run the Django tests:
 
-## Issues 
+```bash
+python manage.py test -v 1
+```
 
-Répartition et suivi des tâches dans issues :
-  - Label custom : Global Project, Priorité MAX, SOFT, MINIMAL
-  - Assignation de toutes les tâches aux personnes concernés
-  - Ajout de commentaire et choix d'implémentation si nécessaire
+## GitHub issues
 
--> Global Projet = Issues global comportant tous les objectifs selon la priorité
-    Filtrer par le label "Global Project" pour voir le suivi du projet !
+We use GitHub issues to split the work, assign tasks and keep track of our progress. The main objectives are grouped by priority using the project labels `Global Project`, `Priorité MAX`, `SOFT` and `MINIMAL`.
 
-# Objectif principaux (priorité 1) : 
-- Inscription, connexion et déconnexion
-- Base de données des plasmides, collections et templates
-- Importation des collections publiques pYTK/pYS et d'un template
-- Génération de 1 000 collections et 300 templates pour tester la montée en charge
-- Consultation et téléchargement des templates et collections publiques
-- Simulation d'une campagne avec InSillyClo
-- Recherche multicritère des plasmides avec combinaison ET
-- Affichage détaillé et séquence brute d'un plasmide
-- Export des données et plasmides produits
-- Sécurité, interface graphique, documentation et tests
+Filter the issues by `Global Project` to see the progress of the overall project.
 
-# Objectifs secondaire (priorité 2) : 
+## Main objectives (Priority 1)
 
-- Sauvegarde des collections privées pour les réutiliser.
-- Sauvegarde des fichiers de correspondance nom-identifiant.
-- Sélection d'une collection enregistrée lors d'une simulation.
-- Paramètres supplémentaires de simulation (enzymes, concentrations, amorces) si l'intégration de base fonctionne.
+- User registration, login and logout.
+- Database for plasmids, collections and campaign templates.
+- Import the public pYTK and pYS collections and a template.
+- Generate 1,000 collections and 300 templates for load testing.
+- Browse and download public collections and templates.
+- Simulate cloning campaigns with InSillyClo.
+- Search for plasmids using several criteria combined with AND.
+- Display plasmid details and raw DNA sequences.
+- Export simulation data and generated plasmids.
+- Security, interface, documentation and tests.
 
-# Objectif facultatifs (priorité 3) :
+## Secondary objectives (Priority 2)
 
-- Gestion des équipes, cheffes d'équipe et partage avancé.
-- Workflow de publication et de validation des plasmides.
-- Création et modification des templates directement dans le navigateur.
-- Éditeur génomique interactif avec annotations cliquables.
-- Recherche par similarité de séquences.
-- Intégration de banques biologiques externes.
-- Gestion des permissions administrateur au-delà des mécanismes Django nécessaires.
+- Save private collections for later use.
+- Save files mapping plasmid identifiers to part names.
+- Select an existing collection when running a simulation.
+- Add optional simulation parameters (enzymes, concentrations and primers) once the basic simulation works.
 
-## Plasmides, collections et base de données [Franck]
+## Optional objectives (Priority 3)
 
-Module Django : `plasmids` | modèles biologiques et stockage.
+- Team management, team leaders and advanced sharing.
+- Plasmid publication and validation workflow.
+- Create and edit templates directly in the browser.
+- Interactive sequence editor with clickable annotations.
+- Sequence similarity search.
+- Integration with external biological databases.
+- Additional administrator permissions beyond the basic Django mechanisms.
 
-- Concevoir les modèles `Plasmid`, `Collection` et leurs relations.
-- Importer les fichiers GenBank de pYTK et pYS.
-- Créer la commande d'initialisation des collections publiques.
-- Afficher les collections et les plasmides.
-- Gérer le téléchargement des collections et leur éventuelle sauvegarde privée.
-- Tester les doublons et la montée en charge.
+## Division of work
 
-## Simulation des campagnes [Firdaous]
+### Plasmids, collections and database : Franck
 
-Module Django : `campaigns` | intégration scientifique avec InSillyClo.
+Django app: `plasmids`
 
-- Étudier les commandes et exemples fournis dans `data_web.zip`.
-- Développer le formulaire de simulation.
-- Permettre l'envoi d'un template rempli, d'une archive GenBank et d'un fichier de correspondance.
-- Appeler InSillyClo depuis Python, sans réimplémenter ses calculs.
-- Récupérer les résultats et les erreurs.
-- Permettre de télécharger les plasmides générés.
-- Ajouter éventuellement les paramètres de gel et de dilution.
+- Design the `Plasmid` and `Collection` models and their relationships.
+- Import GenBank files from the pYTK and pYS collections.
+- Create the command for initializing public collections.
+- Display collections and their plasmids.
+- Handle collection downloads and private collection storage.
+- Test duplicate entries and larger datasets.
 
-## Recherche et visualisation biologique [Eloïse]
+### Campaign simulation : Firdaous
 
-Module Django : `search` | exploration des plasmides.
+Django app: `campaigns`
 
-- Développer un formulaire avec plusieurs critères.
-- Rechercher par nom, motif de séquence, type et sites de restriction.
-- Combiner les filtres avec un ET logique.
-- Ajouter une page de résultats avec pagination.
-- Créer la vue détaillée d'un plasmide.
-- Afficher sa séquence brute et ses informations.
-- Tester les recherches avec beaucoup de collections.
+- Study the InSillyClo commands and examples provided in `data_web.zip`.
+- Build the campaign simulation form.
+- Accept a filled Excel template, GenBank files and a correspondence CSV.
+- Call InSillyClo from Python without reimplementing its biological calculations.
+- Handle simulation results and errors, and provide file downloads.
+- Add optional dilution, concentration, restriction enzyme and PCR settings.
+- Allow users to run simulations using an existing collection.
+- Explain simulation inputs and results in Steps 3 and 4 of the website tutorial.
 
-## Utilisatrices, interface et intégration [Klervi]
+Both Simple Assembly and Typed Assembly were tested through the website. The Campaigns app currently has 82 automated tests, with 7 additional tests for its tutorial pages (4 December 2026).
 
-Module Django : `accounts` | authentification et expérience utilisateur.
+[Campaigns documentation](docs/campaigns.md)
 
-- Implémenter inscription, connexion, déconnexion.
-- Configurer l'identification par email.
-- Contrôler l'accès aux pages privées.
-- Concevoir le thème graphique et la navigation.
-- Créer les pages d'accueil et de tableau de bord.
-- Préparer les templates HTML communs.
-- Vérifier l'intégration de toutes les parties et documenter le lancement.
+### Plasmid search and biological information : Eloïse
+
+Django app: `search`
+
+- Build a search form with several criteria.
+- Search by name, sequence motif, plasmid type and restriction sites.
+- Combine filters using AND.
+- Add a results page with pagination.
+- Create a detailed plasmid page showing its sequence and information.
+- Test the search with a large number of collections.
+
+### Accounts, interface and integration : Klervi
+
+Django app: `accounts`
+
+- Implement registration, login and logout.
+- Use email addresses for authentication.
+- Control access to private pages.
+- Design the website theme and navigation.
+- Create the home and dashboard pages.
+- Prepare the shared HTML templates.
+- Check the integration of the different apps and document how to launch the project.

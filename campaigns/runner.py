@@ -9,6 +9,9 @@ from pathlib import Path
 logger = logging.getLogger(__name__)
 
 
+MAX_RESULT_ARCHIVE_SIZE = 20 * 1024 * 1024
+MAX_RESULT_UNCOMPRESSED_SIZE = 100 * 1024 * 1024
+
 def format_simulation_error(stderr, stdout=""):
     # Nobody signed up to read an entire Python traceback :)
     details = stderr or stdout or ""
@@ -210,6 +213,13 @@ def run_campaign(template, plasmids_zip, correspondence, concentration, dilution
         if not any(file != concentration_path for file in generated_files):
             raise RuntimeError("Simulation produced no output files.")
 
+        # Let's not turn the server's memory into a plasmid warehouse balblabla
+        if (
+            sum(file.stat().st_size for file in generated_files)
+            > MAX_RESULT_UNCOMPRESSED_SIZE
+        ):
+            raise ValueError("The simulation produced too much output.")
+
         # Package everything before TemporaryDirectory deletes it
         # This time we're actually keeping the results. Character development <''>
         results_zip = workdir / "campaign_results.zip"
@@ -219,5 +229,8 @@ def run_campaign(template, plasmids_zip, correspondence, concentration, dilution
         ) as archive:
             for file in generated_files:
                 archive.write(file, file.relative_to(output_dir))
+
+        if results_zip.stat().st_size > MAX_RESULT_ARCHIVE_SIZE:
+            raise ValueError("The results archive is too large.")
 
         return results_zip.read_bytes()
