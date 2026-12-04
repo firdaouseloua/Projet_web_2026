@@ -26,6 +26,7 @@ COLUMNS = [("name", "Name", True),
            ("gc", "GC Content", True),
            ("sites", "Restriction Sites", False),
            ]
+PIE_COLORS = {"A": "#fb6424", "C": "#7a8f1e", "G": "#037a58", "T": "#c0392b"}
 
 
 def search(request):
@@ -94,6 +95,23 @@ def results(request):
 def plasmid_detail(request, pk):
     plasmid = get_object_or_404(Plasmid, pk=pk)
     sequence = (plasmid.sequence or "").upper()
+
+    composition = {b: sequence.count(b) for b in "ACGT"}
+    total = sum(composition.values())
+    pie, cumulative = [], 0.0
+    for base, n in composition.items():
+        pct = 100 * n / total if total else 0
+        pie.append({
+            "base": base,
+            "count": n,
+            "color": PIE_COLORS[base],
+            "pct_label": f"{pct:.1f}",
+            "show": n > 0,
+            "dash": f"{pct:.3f} {100 - pct:.3f}",
+            "offset": f"{25 - cumulative:.3f}",
+        })
+        cumulative += pct
+
     length = len(sequence)
 
     lines = [(i + 1, sequence[i:i + LINE_WIDTH]) for i in range(0, length, LINE_WIDTH)]
@@ -110,7 +128,7 @@ def plasmid_detail(request, pk):
         "general": general,
         "features": features,
         "sites": sites,
-        "composition": {b: sequence.count(b) for b in "ACGT"},
+        "pie": pie,
     })
 
 def plasmid_fasta(pk):
