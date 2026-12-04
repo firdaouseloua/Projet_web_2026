@@ -6,7 +6,7 @@ from django.shortcuts import render, get_object_or_404
 from django.db.models import FloatField, Value
 from django.db.models.functions import Cast, Length, Replace
 
-from .genbank_info import parse_genbank, sequence_stats
+from .genbank_info import parse_genbank, sequence_stats, build_map
 from plasmids.models import Plasmid
 from .filters import search_plasmids
 from .forms import PlasmidSearchForm
@@ -34,7 +34,7 @@ def search(request):
 
 
 def results(request):
-    form = PlasmidSearchForm(request.GET or None)
+    form = PlasmidSearchForm(request.GET)
     if not form.is_valid():
         return render(request, "search/search.html", {"form": form})
 
@@ -129,9 +129,10 @@ def plasmid_detail(request, pk):
         "features": features,
         "sites": sites,
         "pie": pie,
+        "seqmap": build_map(length, features, sites),
     })
 
-def plasmid_fasta(pk):
+def plasmid_fasta(request, pk):
     plasmid = get_object_or_404(Plasmid, pk=pk)
     sequence = plasmid.sequence or ""
     body = "\n".join(sequence[i:i + LINE_WIDTH] for i in range(0, len(sequence), LINE_WIDTH))
