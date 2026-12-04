@@ -4,7 +4,7 @@
 {% block title %}{{ plasmid.name }} - PlaSSSmid{% endblock %}
 
 {% block extra_head %}
-  <link rel="stylesheet" href="{% static 'css/style_detail.css' %}">
+  <link rel="stylesheet" href="{% static 'css/style_details.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -12,37 +12,95 @@
   <p><a class="back-link" href="javascript:history.back()">← Back to results</a></p>
 
   <h1 class="detail-title">{{ plasmid.name }}</h1>
-
-  <div class="stats">
-    <div class="stat"><span>Type</span><strong>{{ plasmid.plasmid_type|default:"—" }}</strong></div>
-    <div class="stat"><span>Length</span><strong>{{ length }} bp</strong></div>
-    {% if gc is not None %}
-      <div class="stat"><span>GC content</span><strong>{{ gc }} %</strong></div>
-    {% endif %}
-    <div class="stat">
-      <span>Collection(s)</span>
-      <strong>{% for c in plasmid.entries.all %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</strong>
-    </div>
-  </div>
-
   {% if general.topology %}
     <p class="general">
-      Topology: {{ general.topology }} · Molecule: {{ general.molecule_type }}
-      {% if general.date %}· Date: {{ general.date }}{% endif %}
+      <span class="pill">{{ general.topology|capfirst }}</span>
+      {% if general.molecule_type %}<span class="pill">{{ general.molecule_type }}</span>{% endif %}
+      {% if general.date %}<span class="pill">{{ general.date }}</span>{% endif %}
     </p>
   {% endif %}
 
+    <div class="overview">
+    <dl class="info">
+      <div class="info-row"><dt>Type</dt><dd>{{ plasmid.plasmid_type|default:"—" }}</dd></div>
+      <div class="info-row"><dt>Length</dt><dd>{{ length }} bp</dd></div>
+      {% if gc is not None %}
+      <div class="info-row"><dt>GC content</dt><dd>{{ gc }} %</dd></div>
+      {% endif %}
+      <div class="info-row">
+        <dt>Collection(s)</dt>
+        <dd>{% for c in plasmid.entries.all %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</dd>
+      </div>
+    </dl>
+
+    <div class="comp">
+      <h2>Composition</h2>
+      {% if length %}
+      <div class="comp-body">
+        <svg class="pie" viewBox="0 0 42 42" role="img" aria-label="Base composition">
+          <circle cx="21" cy="21" r="15.9155" fill="none" stroke="#ece0e0" stroke-width="8"/>
+          {% for s in pie %}{% if s.show %}
+          <circle cx="21" cy="21" r="15.9155" fill="none" stroke="{{ s.color }}" stroke-width="8"
+                  stroke-dasharray="{{ s.dash }}" stroke-dashoffset="{{ s.offset }}">
+            <title>{{ s.base }}: {{ s.count }} ({{ s.pct_label }} %)</title>
+          </circle>
+          {% endif %}{% endfor %}
+        </svg>
+        <ul class="pie-legend">
+          {% for s in pie %}
+          <li><span class="swatch swatch-{{ s.base }}"></span><strong>{{ s.base }}</strong> {{ s.count }} <em>({{ s.pct_label }} %)</em></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% else %}
+        <p class="empty">No sequence available.</p>
+      {% endif %}
+    </div>
+  </div>  
+
+  {% if seqmap %}
   <section class="card">
-    <h2>Composition</h2>
-    <div class="bases">
-      {% for base, n in composition.items %}
-        <span class="base"><strong>{{ base }}</strong> {{ n }}</span>
-      {% endfor %}
+    <h2>Sequence map</h2>
+    <div class="seqmap">
+      <svg viewBox="0 0 {{ seqmap.width }} {{ seqmap.height }}" width="100%"
+           role="img" aria-label="Linear map of plasmid {{ plasmid.name }}"
+           font-family="Arial, sans-serif" font-size="11">
+
+        <line x1="{{ seqmap.x_start }}" x2="{{ seqmap.x_end }}"
+              y1="{{ seqmap.ruler_y }}" y2="{{ seqmap.ruler_y }}" stroke="#999" stroke-width="3"/>
+        {% for t in seqmap.ticks %}
+        <line x1="{{ t.x }}" x2="{{ t.x }}" y1="{{ seqmap.ruler_y }}" y2="{{ seqmap.ruler_y|add:'-8' }}" stroke="#666"/>
+        <text x="{{ t.x }}" y="{{ seqmap.ruler_y|add:'-12' }}" text-anchor="middle" fill="#444">{{ t.label }}</text>
+        {% endfor %}
+
+        {% for m in seqmap.markers %}
+        <g>
+          <title>{{ m.enzyme }}: cut at position {{ m.pos }}</title>
+          <text x="{{ m.x }}" y="{{ m.text_y }}" text-anchor="middle" fill="{{ m.color }}" font-weight="bold">{{ m.enzyme }}</text>
+          <line x1="{{ m.x }}" x2="{{ m.x }}" y1="{{ m.y1 }}" y2="{{ m.y2 }}" stroke="{{ m.color }}" stroke-width="1.5"/>
+        </g>
+        {% endfor %}
+        <line x1="{{ seqmap.x_start }}" x2="{{ seqmap.x_end }}"
+              y1="{{ seqmap.sites_base }}" y2="{{ seqmap.sites_base }}" stroke="#ccc"/>
+
+        {% for b in seqmap.bars %}
+        <g>
+          <title>{{ b.title }}</title>
+          <polygon points="{{ b.points }}" fill="{{ b.color }}"/>
+          {% if b.label %}<text x="{{ b.text_x }}" y="{{ b.text_y }}" text-anchor="middle" fill="#fff">{{ b.label }}</text>{% endif %}
+        </g>
+        {% endfor %}
+      </svg>
+
+      <p class="seqmap-legend">
+        {% for l in seqmap.legend %}<span style="color: {{ l.color }}">■ {{ l.enzyme }} ({{ l.count }})</span>{% endfor %}
+      </p>
     </div>
   </section>
+  {% endif %}
 
   <section class="card">
-    <h2>Annotations ({{ features|length }})</h2>
+    <h2>Annotations <span class="count">{{ features|length }}</span></h2>
     {% if features %}
       <div class="table-scroll">
         <table class="data-table">
@@ -50,7 +108,8 @@
           <tbody>
             {% for f in features %}
               <tr>
-                <td>{{ f.label|default:"—" }}</td><td>{{ f.type }}</td>
+                <td class="name">{{ f.label|default:"—" }}</td>
+                <td><span class="type-pill type-{{ f.type }}">{{ f.type }}</span></td>
                 <td>{{ f.start }}</td><td>{{ f.end }}</td><td>{{ f.length }} bp</td><td>{{ f.strand }}</td>
               </tr>
             {% endfor %}
@@ -58,7 +117,7 @@
         </table>
       </div>
     {% else %}
-      <p>No annotation.</p>
+      <p class="empty">No annotation available.</p>
     {% endif %}
   </section>
 
@@ -69,9 +128,13 @@
         <thead><tr><th>Enzyme</th><th>Cuts</th><th>Positions</th></tr></thead>
         <tbody>
           {% for s in sites %}
-            <tr><td>{{ s.enzyme }}</td><td>{{ s.count }}</td><td>{{ s.positions|join:", "|default:"—" }}</td></tr>
+            <tr>
+              <td class="name">{{ s.enzyme }}</td>
+              <td><span class="pill">{{ s.count }}</span></td>
+              <td>{{ s.positions|join:", "|default:"—" }}</td>
+            </tr>
           {% empty %}
-            <tr><td colspan="3">No restriction site.</td></tr>
+            <tr><td colspan="3" class="empty">No restriction site.</td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -79,11 +142,12 @@
   </section>
 
   <section class="card">
-    <h2>Full sequence</h2>
-    <p><a class="fasta-btn" href="{% url 'search:plasmid_fasta' plasmid.pk %}">⬇ Download FASTA</a></p>
-<pre class="sequence">{% for start, chunk in lines %}{{ start|stringformat:"6d" }}  {{ chunk }}
+    <div class="card-head">
+      <h2>Full sequence</h2>
+      <a class="fasta-btn" href="{% url 'search:plasmid_fasta' plasmid.pk %}">⬇ Download FASTA</a>
+    </div>
+<pre class="sequence">{% for start, chunk in lines %}<span class="pos">{{ start|stringformat:"6d" }}</span>  {{ chunk }}
 {% empty %}No sequence available.{% endfor %}</pre>
   </section>
 </div>
-
 {% endblock %}
