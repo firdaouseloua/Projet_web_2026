@@ -7,7 +7,165 @@
 
 {% block content %}
 {% include "partials/_summary.html" %}
-<h1 class="page-title">Step 1 - Explore the collections</h1>
-<p class="page-subtitle">Learn how to navigate and search the plasmid collections</p>
+<h1 class="page-title">Step 1 : Explore the collections</h1>
+<p class="page-subtitle">Browse collections, templates and the plasmid correspondence table</p>
+
+<section class="account-info campaign-guide">
+
+  <h2>Browse the collections</h2>
+
+  <p>
+    A collection is a group of plasmids that share a common
+    origin or purpose, such as a laboratory, a project or a
+    type of vector. Each collection has its own page listing
+    all of its plasmids.
+  </p>
+
+ 
+  <ol class="campaign-instructions">
+    <li>From Home page, click on search collection</li>
+    <li>Look through our already available (PUBLIC) list of plasmids </li>
+    <li>Find one that suits your needs and download its correspondance table for simulation</li>
+  </ol>
+
+
+  <figure class="campaign-screenshot">
+    <img
+      src="{% static 'images/tutorial/plasmid_collection_list.jpeg' %}"
+      alt="Collection page showing a list of plasmids"
+      loading="lazy"
+    >
+    <figcaption>
+      Figure 1 : A collection page and its list of plasmids.
+    </figcaption>
+  </figure>
+
+  <h2>Create a private collection</h2>
+
+  <p>
+    If you want to work with your own plasmids, you can create
+    a private collection. Only you can see and use it.
+  </p>
+
+  <ol class="campaign-instructions">
+    <li>Log in to your account.</li>
+    <li>On the collections page, click <strong>Create a collection</strong>. <!-- TODO --></li>
+    <li>Enter a name and, if available, a short description.</li>
+    <li>Choose the <strong>Private</strong> visibility.</li>
+    <li>Add your plasmids (GenBank files) and save.</li>
+  </ol>
+
+  <p class="campaign-note">
+    <strong>Note:</strong> A private collection requires an
+    account. See the last step of this tutorial to create one.
+  </p>
+
+  <h2>Explore the collection templates</h2>
+
+  <p>
+    A template describes the assembly system used by a
+    collection (for example the restriction enzyme and the
+    expected parts). Templates tell the simulator how your
+    plasmids can be combined.
+  </p>
+
+  <ol class="campaign-instructions">
+    <li>Open the <strong>Templates</strong> page. <!-- TODO --></li>
+    <li>Browse the list of available templates.</li>
+    <li>Click on a template to read its description and requirements.</li>
+  </ol>
+
+  <h2>Find the template that fits your project</h2>
+
+  <div class="benefits">
+
+    <div class="benefit">
+      <h3>Check the system</h3>
+      <p>
+        Make sure the template uses the same assembly method
+        as your experiment.
+      </p>
+    </div>
+
+    <div class="benefit">
+      <h3>Check the parts</h3>
+      <p>
+        Verify that the expected parts match the plasmids
+        of your collection.
+      </p>
+    </div>
+
+    <div class="benefit">
+      <h3>Check the enzyme</h3>
+      <p>
+        The restriction enzyme in the template must match
+        the one you plan to use.
+      </p>
+    </div>
+
+    <div class="benefit">
+      <h3>Nothing fits?</h3>
+      <p>
+        Create your own template, as explained below.
+      </p>
+    </div>
+
+  </div>
+
+  <h2>Create and install your own template</h2>
+
+  <p>
+    When no existing template matches your project, you can
+    build your own and add it to the site.
+  </p>
+
+  <ol class="campaign-instructions">
+    <li>Start from an existing template close to your needs and download it. <!-- TODO --></li>
+    <li>Edit it with your own parts, enzyme and settings.</li>
+    <li>Go to the template page and click <strong>Add a template</strong>. <!-- TODO --></li>
+    <li>Upload your file and give it a name.</li>
+    <li>Check that it now appears in the list of templates.</li>
+  </ol>
+
+  <p class="campaign-note">
+    <strong>Tip:</strong> Test your new template with a small
+    simulation before using it on a large campaign.
+  </p>
+
+  <h2>The plasmid correspondence table</h2>
+
+  <p>
+    The correspondence table links the plasmid names used in
+    your Excel campaign to the plasmids actually stored in
+    your collection or ZIP archive.
+  </p>
+
+  <div class="benefits">
+
+    <div class="benefit">
+      <h3>Why it matters</h3>
+      <p>
+        Without it, the simulator cannot know which sequence
+        belongs to which name in your campaign.
+      </p>
+    </div>
+
+    <div class="benefit">
+      <h3>What it contains</h3>
+      <p>
+        One line per plasmid: the name used in the campaign
+        and the matching file or identifier. <!-- TODO: exact columns -->
+      </p>
+    </div>
+
+  </div>
+
+  <p class="campaign-note">
+    <strong>Remember:</strong> Update the correspondence table
+    whenever you add, rename or replace a plasmid.
+  </p>
+
+</section>
+
 {% include "partials/_nav_steps.html" %}
 {% endblock %}
