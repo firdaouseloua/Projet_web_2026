@@ -1,26 +1,35 @@
 {% extends "base.html" %}
+
 {% block title %}Plasmid Collections{% endblock %}
+
 {% block content %}
-        <h1>Plasmid Collections</h1>
-    <form method="get" style="margin-bottom: 12px;">
-        <input type="search" name="q" value="{{q}}" placeholder="Search a collection">
-        <button type="submit">Search</button>
-    </form>
-    <a href="{% url 'plasmids:template_list' %}">
-            <button type="button">Go to Campaign Templates &rarr;</button>
-    </a>
+  <h1 class="list-title">Plasmid Collections</h1>
+
+  <form method="get" class="search-bar" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder=" Search a collection" aria-label="Search a collection">
+    <button type="submit" class="btn">Search</button>
+  </form>
+
+  <p><a class="btn" href="{% url 'plasmids:template_list' %}">Go to Campaign Templates &rarr;</a></p>
+
+  <div class="collection-list">
     {% for collection in page %}
-        <div>
-            <h2>
-                <a href="{% url 'plasmids:collection_detail' collection.pk %}">
-                    {{ collection.name }}
-                </a>
-            </h2>
-            <p>{{ collection.description }}</p>
-            <p>{{ collection.n_plasmid }} plasmids : {% if collection.is_public %} <b>PUBLIC</b> {% else %} <b>PRIVATE</b> {% endif %}</p>
+      <article class="collection-card">
+        <h2><a href="{% url 'plasmids:collection_detail' collection.pk %}">{{ collection.name }}</a></h2>
+        {% if collection.description %}<p>{{ collection.description }}</p>{% endif %}
+        <div class="collection-meta">
+          <span class="badge">{{ collection.n_plasmid }} plasmid{{ collection.n_plasmid|pluralize }}</span>
+          {% if collection.is_public %}
+            <span class="badge public">PUBLIC</span>
+          {% else %}
+            <span class="badge private">PRIVATE</span>
+          {% endif %}
         </div>
+      </article>
     {% empty %}
-        <p>No available collection for the moment.</p>
+      <p>No available collection for the moment.</p>
     {% endfor %}
-    {% include "partials/_pagination.html" %}
+  </div>
+
+  {% include "partials/_pagination.html" %}
 {% endblock %}

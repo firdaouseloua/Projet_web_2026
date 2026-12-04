@@ -10,6 +10,10 @@
 {% block content %}
 <h1>Search results</h1>
 
+<form method="get" action="{% url 'search:results' %}">
+  {{ form.as_p }}
+  <button type="submit" class="btn">Refine</button>
+</form>
 {# results.html #}
 {% include "search/_form.html" with button_label="Refine" %}
 
@@ -18,6 +22,7 @@
 {% if page.object_list %}
 <table>
   <thead>
+    <tr><th>Nom</th><th>Type</th><th>Collection</th></tr>
     <tr>
       {% for h in headers %}
       <th>
@@ -37,12 +42,8 @@
     {% for plasmid in page %}
     <tr>
       <td><a href="{% url 'search:plasmid_detail' plasmid.pk %}">{{ plasmid.name }}</a></td>
-      <td>{{ plasmid.plasmid_type|default:"—" }}</td>
-      <td>{{ plasmid.length }} pb</td>
-      <td>{% if plasmid.gc is not None %}{{ plasmid.gc }} %{% else %}—{% endif %}</td>
-      <td>
-        {% for enzyme, count in plasmid.sites %}{{ enzyme }} ({{ count }}){% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}
-      </td>
+      <td>{{ plasmid.plasmid_type }}</td>
+      <td>{% for c in plasmid.entries.all %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
     </tr>
     {% endfor %}
   </tbody>
