@@ -1,6 +1,6 @@
 from django import forms
 from plasmids.models import Plasmid
-from .filters import RESTRICTION_ENZYMES, ALL_ENZYMES
+from .filters import RESTRICTION_ENZYMES, ALL_ENZYMES, visible_plasmids
 
 
 class PlasmidSearchForm(forms.Form):
@@ -23,8 +23,9 @@ class PlasmidSearchForm(forms.Form):
         widget=forms.CheckboxSelectMultiple,
     )
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
+        base = visible_plasmids(user) if user is not None else Plasmid.objects.none()
         types = (Plasmid.objects.exclude(plasmid_type="")
                  .values_list("plasmid_type", flat=True)
                  .distinct().order_by("plasmid_type"))
