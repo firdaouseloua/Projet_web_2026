@@ -2,12 +2,18 @@
   <a class="brand" href="{% url 'home' %}">Pla<span class="cap c1">S</span><span class="cap c2">S</span><span class="cap c3">S</span>mid</a>
   <div class="account">
     {% if user.is_authenticated %}
-      <form method="post" action="{% url 'logout' %}">
-        {% csrf_token %}
-        <button type="submit" class="account-link" title="Logout" aria-label="Logout">
+      <details class="account-dropdown">
+        <summary class="account-link" title="Account menu" aria-label="Account menu">
           {% include "partials/_stickman.html" %}
-        </button>
-      </form>
+        </summary>
+        <div class="account-dropdown-menu">
+          <a href="{% url 'my_creations' %}">My creations</a>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="menu-link">Logout</button>
+          </form>
+        </div>
+      </details>
     {% else %}
       <a class="account-link" href="{% url 'login' %}" title="Login" aria-label="Login">
         {% include "partials/_stickman.html" %}

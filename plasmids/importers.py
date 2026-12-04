@@ -63,6 +63,9 @@ def read_collection(folder_path):
     return plasmids
 
 def import_collection(folder_path, name, mapper=None, owner=None, is_public=True):
+    """
+    reads through a folder of genbank file to create a collection of plasmids and making it public by default
+    """
     mapper = mapper or {}
     collection, _ = Collection.objects.get_or_create(name=name, owner=owner, defaults={"is_public": is_public})
     plasmid_collection = read_collection(folder_path)
@@ -76,6 +79,9 @@ def import_collection(folder_path, name, mapper=None, owner=None, is_public=True
     return collection
 
 def import_template(filepath):
+    """
+    import a template file as a CampaignTemplate making it public by default
+    """
     path = Path(filepath)
     template, created = CampaignTemplate.objects.get_or_create(name=path.stem, owner=None, defaults={"is_public": True})
     if created:

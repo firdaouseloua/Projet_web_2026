@@ -23,8 +23,8 @@
 
  
   <ol class="campaign-instructions">
-    <li>From Home page, click on search collection</li>
-    <li>Look through our already available (PUBLIC) list of plasmids </li>
+    <li>From Home page, click on "<b>Search for collections</b>"</li>
+    <li>Look through our already available (<b>PUBLIC</b>) list of plasmids </li>
     <li>Find one that suits your needs and download its correspondance table for simulation</li>
   </ol>
 
@@ -40,6 +40,35 @@
     </figcaption>
   </figure>
 
+
+  <h2>The plasmid correspondence table</h2>
+
+  <p>
+    The correspondence table links the plasmid names used in
+    your Excel campaign to the plasmids actually stored in
+    your collection or ZIP archive.
+  </p>
+
+  <div class="benefits">
+
+    <div class="benefit">
+      <h3>Why it matters</h3>
+      <p>
+        Without it, the simulator cannot know which sequence
+        belongs to which name in your campaign.
+      </p>
+    </div>
+
+    <div class="benefit">
+      <h3>What it contains</h3>
+      <p>
+        One line per plasmid: the name used in the campaign
+        and the matching identifier. 
+      </p>
+    </div>
+
+  </div>
+
   <h2>Create a private collection</h2>
 
   <p>
@@ -49,18 +78,30 @@
 
   <ol class="campaign-instructions">
     <li>Log in to your account.</li>
-    <li>On the collections page, click <strong>Create a collection</strong>. <!-- TODO --></li>
-    <li>Enter a name and, if available, a short description.</li>
-    <li>Choose the <strong>Private</strong> visibility.</li>
-    <li>Add your plasmids (GenBank files) and save.</li>
+    <li>On the collections page, click <strong>Create a collection</strong>.</li>
+    <li>Enter a name and, preferably, a short description.</li>
+    <li>Select the plasmids that are available and finalize your collection.</li>
   </ol>
 
+   <figure class="campaign-screenshot">
+    <img
+      src="{% static 'images/tutorial/tutorial_create_collection.jpeg' %}"
+      alt="Create a collection of plasmids page"
+      loading="lazy"
+    >
+    <figcaption>
+      Figure 2 : Create a collection of plasmids page
+    </figcaption>
+  </figure>
+
+
   <p class="campaign-note">
-    <strong>Note:</strong> A private collection requires an
-    account. See the last step of this tutorial to create one.
+    <strong>Note:</strong> A customized collection is always set to <b>PRIVATE</b> e.g invisible to 
+    everyone except the user that created it. As such it requires an account. 
+    See the last step of this tutorial to create one.
   </p>
 
-  <h2>Explore the collection templates</h2>
+  <h2>Explore the template collection</h2>
 
   <p>
     A template describes the assembly system used by a
@@ -70,10 +111,34 @@
   </p>
 
   <ol class="campaign-instructions">
-    <li>Open the <strong>Templates</strong> page. <!-- TODO --></li>
-    <li>Browse the list of available templates.</li>
+    <li>From Home page, click on "<b>Search for collections</b>"</li>
+    <li>Click on "<b>Go to Campaign Templates</b>"</li>
+    <li>Browse the list of available templates or make your own.</li>
     <li>Click on a template to read its description and requirements.</li>
   </ol>
+
+  <h2>Create a Campaign Template</h2>
+
+  <ol class="campaign-instructions">
+    <li><a href="{% url 'login' %}">Log in to your account</a></li>
+    <li>From "<b>Template Collection</b>" page, click on "<b>Create Private/Customized Template</b>"</li>
+    <li>On the page, fill out every cell and choose your number of parts</li>
+    <li>When done, click "<b>Create & Download Template</b>"</li>
+    <i>This will automatically download your new template, add it to your template collection
+      as a <b>PRIVATE</b> template as well as redirecting you to the <b>Template Collection</b> page
+    </i>
+  </ol>
+
+  <figure class="campaign-screenshot">
+    <img
+      src="{% static 'images/tutorial/tutorial_create_template.jpeg' %}"
+      alt="Create a template page"
+      loading="lazy"
+    >
+    <figcaption>
+      Figure 3 : Create a template page
+    </figcaption>
+  </figure>
 
   <h2>Find the template that fits your project</h2>
 
@@ -111,59 +176,6 @@
     </div>
 
   </div>
-
-  <h2>Create and install your own template</h2>
-
-  <p>
-    When no existing template matches your project, you can
-    build your own and add it to the site.
-  </p>
-
-  <ol class="campaign-instructions">
-    <li>Start from an existing template close to your needs and download it. <!-- TODO --></li>
-    <li>Edit it with your own parts, enzyme and settings.</li>
-    <li>Go to the template page and click <strong>Add a template</strong>. <!-- TODO --></li>
-    <li>Upload your file and give it a name.</li>
-    <li>Check that it now appears in the list of templates.</li>
-  </ol>
-
-  <p class="campaign-note">
-    <strong>Tip:</strong> Test your new template with a small
-    simulation before using it on a large campaign.
-  </p>
-
-  <h2>The plasmid correspondence table</h2>
-
-  <p>
-    The correspondence table links the plasmid names used in
-    your Excel campaign to the plasmids actually stored in
-    your collection or ZIP archive.
-  </p>
-
-  <div class="benefits">
-
-    <div class="benefit">
-      <h3>Why it matters</h3>
-      <p>
-        Without it, the simulator cannot know which sequence
-        belongs to which name in your campaign.
-      </p>
-    </div>
-
-    <div class="benefit">
-      <h3>What it contains</h3>
-      <p>
-        One line per plasmid: the name used in the campaign
-        and the matching file or identifier. <!-- TODO: exact columns -->
-      </p>
-    </div>
-
-  </div>
-
-  <p class="campaign-note">
-    <strong>Remember:</strong> Update the correspondence table
-    whenever you add, rename or replace a plasmid.
-  </p>
 
 </section>
 

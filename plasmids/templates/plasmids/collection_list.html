@@ -109,6 +109,7 @@
 
           <div class="tpl-footer">
             <button type="button" class="btn tpl-btn download-btn" data-url="{% url 'plasmids:correspondance_table_download' collection.pk %}">⬇ Correspondance Table</button>
+            <button type="button" class="btn tpl-btn download-btn" data-url="{% url 'plasmids:collection_archive_download' collection.pk %}">⬇ GenBank (.zip)</button>
           </div>
         </a>
       {% empty %}

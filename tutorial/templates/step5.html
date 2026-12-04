@@ -38,7 +38,53 @@
       <h3>Download collections</h3>
       <p>Get a collection as an archive, ready to be used in your simulations.</p>
     </div>
+    <div class="benefit">
+      <h3>Find your creations</h3>
+      <p>Your own collections and campaign templates are gathered in one place: My creations</p>
+    </div>
   </div>
+
+  <h2>Find your work in My creations</h2>
+  <p>
+    Once you are logged in, the <strong>My creations</strong> page lists
+    everything you have created:
+  </p>
+    <figure class="campaign-screenshot">
+    <img
+        src="{% static 'images/tutorial/my_creations.jpeg' %}"
+        alt="My creations button"
+        loading="lazy"
+    >
+    <figcaption>
+        Figure 1 : My creations button
+    </figcaption>
+    </figure>
+
+  <ul>
+    <li>
+      <strong>My collections</strong>: your own plasmid collections, with the
+      number of plasmids they contain. Click on one to open it.
+    </li>
+    <li>
+      <strong>My campaign templates</strong>: the templates you have added,
+      each with a <strong>Download</strong> button to get the file back.
+    </li>
+  </ul>
+    <figure class="campaign-screenshot">
+    <img
+        src="{% static 'images/tutorial/my_creations_page.jpeg' %}"
+        alt="My creations page"
+        loading="lazy"
+    >
+    <figcaption>
+        Figure 1 : My creations page.
+    </figcaption>
+    </figure>
+
+  <p>
+    Only you can see these items in your list, so you can come back to them
+    at any time and reuse them in your next simulations.
+  </p>
 
   <h2>How to sign up</h2>
   <p>
@@ -46,7 +92,7 @@
     use the button below. Once registered, log in and you are ready to start
     your first campaign.
   </p>
-  
+
   <a class="signup-btn" href="{% url 'login' %}">Create my account →</a>
 </section>
 

@@ -24,11 +24,6 @@ def parse_template(rows):
     if not rows:
         return ValidationError("Invalid template format: the file is empty.")
     description = {"template_name": "", "restriction_enzyme": "", "separator": "", "parts": [], "output_plasmid_id": []}
-    name = ""
-    restriction_enzyme = ""
-    separator = ""
-    parts = []
-    output_plasmid_id = []
     reading_plasmid = False
     for row in rows:
         col0 = row[0] if len(row) > 0 else ""

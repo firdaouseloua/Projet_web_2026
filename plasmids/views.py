@@ -8,6 +8,7 @@ from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.urls import reverse
 from django.http import FileResponse, Http404, HttpResponse
+import zipfile
 from django.shortcuts import get_object_or_404, render, redirect
 from django.db import transaction
 from django.db.models import Count, Q
@@ -32,6 +33,10 @@ from openpyxl.styles import Border, Font, PatternFill, Side
 #     )
 
 def collection_list(request):
+    """    Retrieve all the templates to display, allow a detail search looking at the template
+    information whether it is in its description, name or whatever
+    pagination is built in to not overwork the display
+    """
     collection = Collection.objects.filter(is_visible(request.user))
     req = request.GET.get("q", "").strip()
     if req:
@@ -66,6 +71,9 @@ def collection_list(request):
 #     )
 
 def collection_detail(request, pk):
+    """
+    Retrieve collection information to display in its own page
+    """
     collection = get_object_or_404(Collection.objects.filter(is_visible(request.user)), pk=pk)
     entries = collection.entries.select_related("plasmid").defer("plasmid__sequence", "plasmid__genbank").order_by("plasmid__identifier")
     page = Paginator(entries, 50).get_page(request.GET.get("page"))
@@ -74,7 +82,38 @@ def collection_detail(request, pk):
                   {"collection": collection,
                    "page": page})
 
+@login_required
+def collection_archive_dw(request, pk):
+    """
+    Retrieve all the plasmid of a collection and create its archive to download
+    """
+    collection = get_object_or_404(Collection.objects.filter(is_visible(request.user)), pk=pk)
+    entries = collection.entries.select_related("plasmid").only("filename", "plasmid__identifier", "plasmid__genbank")
+    buffer = BytesIO()
+    used_names = set()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        for entry in entries.iterator():
+            if not entry.plasmid.genbank:
+                continue
+            filename = os.path.basename((entry.filename or entry.plasmid.identifier).strip())
+            if not filename.lower().endswith((".gb", ".gbk")):
+                filename = f"{filename}.gb"
+            zip_file = filename
+            stem, ext = os.path.splitext(filename)
+            n = 2
+            while zip_file in used_names:
+                zip_file = f"{stem}_{n}{ext}"
+                n += 1
+            used_names.add(zip_file)
+            archive.writestr(zip_file, entry.plasmid.genbank)
+    response = HttpResponse(buffer.getvalue(), content_type="application/zip")
+    response["Content-Disposition"] = f'attachment; filename="{collection.name}.zip"'
+    return response
+
 def template_list(request):
+    """
+    similarly to plasmids collection but for template
+    """
     template = CampaignTemplate.objects.filter(is_visible(request.user))
     req = request.GET.get("q", "").strip().lower()
     if req:
@@ -103,6 +142,8 @@ def is_visible(user):
 
 @login_required
 def template_dw(request, pk):
+    """
+    Allow the download of the template given that the user is logged in"""
     template = get_object_or_404(CampaignTemplate.objects.filter(is_visible(request.user)), pk=pk)
     if not template.file:
         raise Http404
@@ -113,6 +154,9 @@ def template_dw(request, pk):
 
 @login_required
 def collection_dw(request, pk):
+    """
+    Allow the download of the correspondance table of a given plasmid collection
+    """
     collection = get_object_or_404(Collection.objects.filter(is_visible(request.user)), pk=pk)
     csv_file = HttpResponse(headers={"Content-disposition": f'attachment; filename="{collection.name}.csv"'})
     writer = csv.writer(csv_file, delimiter=";")
@@ -121,11 +165,17 @@ def collection_dw(request, pk):
     return csv_file
 
 def get_all_plasmids(user):
+    """
+    Retrieve every findable plasmids to the current user
+    """
     plasmids = CollectionPlasmid.objects.filter(Q(collection__is_public=True) | Q(collection__owner=user))
     return Plasmid.objects.filter(pk__in=plasmids.values("plasmid_id"))
 
 @login_required
 def collection_create(request):
+    """
+    Allow the creation of new private collection of plasmids
+    """
     available = get_all_plasmids(request.user)
     if request.method == "POST":
         name = request.POST.get("name", "").strip()[:255]
@@ -166,6 +216,9 @@ def collection_create(request):
 
 @login_required
 def template_create(request):
+    """
+    Create a hardcoded template exactly matching Insillyclo template format
+    """
     if request.method == "POST":
         enzyme = request.POST.get("restriction_enzyme", "").strip()
         name = request.POST.get("name", "").strip()[:255]
@@ -285,8 +338,7 @@ def template_create(request):
                 name=dup_name,
                 owner=request.user,
                 is_public=False,
-                file=xlsx_file,
-            )
+                file=xlsx_file)
         except ValidationError as e:
             return render(request, "plasmids/template_create.html", {"errors": e.messages}, status=400)
 

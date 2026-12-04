@@ -10,6 +10,15 @@ class RegisterForm(UserCreationForm):
         model = Utilisateur
         fields = ("email", "first_name", "last_name")
 
+    def clean_email(self):
+        email = self.cleaned_data["email"].strip().lower()
+        if Utilisateur.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError("This email is already assigned to a user.")
+        return email
+
 
 class LoginForm(AuthenticationForm):
-    username = forms.EmailField(label="Email", widget=forms.EmailInput(attrs={"autofocus": True}))
+    username = forms.EmailField(
+        label="Email",
+        widget=forms.EmailInput(attrs={"autofocus": True}),
+    )
