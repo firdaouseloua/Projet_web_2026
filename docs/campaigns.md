@@ -17,6 +17,7 @@ I used the Simple Assembly and Typed Assembly examples provided for the project 
 | `campaigns/urls.py` | Defines the simulation, results and download URLs. |
 | `campaigns/tests.py` | Tests the form, runner, errors and views. |
 | `campaigns/test_collections.py` | Tests collection exports, permissions and simulations using collections. |
+| `campaigns/test_security.py` | Tests Excel and output size limits and HTTP caching of results. |
 | `campaigns/templates/campaigns/` | HTML templates for the simulation form and results page. |
 
 The main simulation form styles are in `static/css/style_simulation.css`. The user guide is part of the `tutorial` app (Steps 3 and 4).
@@ -34,7 +35,7 @@ python manage.py runserver
 With the local server running, open the
 [campaign simulation page](http://127.0.0.1:8000/campaigns/).
 
-The project dependencies are in `requirements.txt`. The Campaigns app also uses `openpyxl` to check Excel files. At the time of writing, InSillyClo is not pinned to a specific version in the requirements file.
+The project dependencies are in `requirements.txt`. The Campaigns app also uses `openpyxl` to check Excel files. InSillyClo 1.1.0 and openpyxl 3.1.5 are the versions used for the reproducibility tests.
 
 ## 4. Simulation inputs
 
@@ -145,7 +146,7 @@ Depending on the chosen options, the archive can contain GenBank files, CSV dilu
 
 Results are stored in the cache with a 15-minute timeout. A randomly generated token saved in the user's session is used to retrieve the archive. There is no permanent campaign history in the current implementation, so users should download their results before they expire or start another simulation.
 
-## 9. Validation and error handling
+## 9. Validation, security and error handling
 
 Most input errors are caught before InSillyClo is launched. The form checks extensions, file sizes, readable Excel workbooks, CSV structure and parameter values.
 
@@ -156,16 +157,21 @@ The current limits are:
 | Item | Limit |
 |---|---:|
 | Excel template | 10 MiB |
+| Excel archive entries | 2,000 |
+| Total uncompressed Excel size | 100 MiB |
 | Uploaded or collection-generated ZIP | 50 MiB |
 | Correspondence CSV | 5 MiB |
 | Individual concentrations CSV | 5 MiB |
 | Primer CSV | 5 MiB |
 | GenBank files per archive | 2,000 |
 | Total uncompressed GenBank size | 100 MiB |
-| Result ZIP accepted by the view | 20 MiB |
+| Total uncompressed simulation output | 100 MiB |
+| Result ZIP (checked before reading into memory and again in the view) | 20 MiB |
 | InSillyClo subprocess timeout | 180 seconds |
 
 When InSillyClo fails, the runner tries to return a useful message, for example when a required plasmid sequence is missing. Other failures get a more general message, while technical details are kept in the server logs.
+
+During the final review, I added limits on the uncompressed Excel files and on the generated output. I also added `never_cache` to the results page and both download views so that HTTP caches are told not to store the results. The server-side cache still keeps the archive temporarily for downloads.
 
 These checks help with input validation and access control. They are not a complete security audit or a guarantee against every possible resource exhaustion issue.
 
@@ -206,16 +212,17 @@ python manage.py test tutorial -v 1
 python manage.py test -v 1
 ```
 
-Results on `main` on 4 December 2026:
+Results after the final Campaigns security changes on 4 December 2026:
 
 | Test suite | Passed |
 |---|---:|
 | Campaign form, runner, errors and views (`campaigns/tests.py`) | 62 |
 | Collection exports, permissions and integration (`campaigns/test_collections.py`) | 20 |
+| Security checks (`campaigns/test_security.py`) | 5 |
 | Campaign tutorial pages (`tutorial/tests.py`) | 7 |
-| Total | 89 |
+| Total | 94 |
 
-The tests cover valid and invalid inputs, CLI argument construction, simulation failures, timeouts, file downloads, session isolation, collection access permissions and tutorial pages.
+The tests cover valid and invalid inputs, CLI argument construction, simulation failures, timeouts, file downloads, session isolation, collection access permissions and tutorial pages. The five security tests check Excel archive limits, output size limits and the no-store header on result responses.
 
 Some tests mock the InSillyClo subprocess or runner. This makes it possible to test the Django integration without running a real cloning simulation every time. I used real simulations through the website as an additional check.
 
@@ -239,7 +246,7 @@ the dependencies from requirements.txt.
 | openpyxl | 3.1.5 | 3.1.5 |
 | Biopython | 1.88 | 1.88 |
 
-All 89 tests passed in both environments.
+Before the final security changes, all 89 tests passed in both environments.
 No dependency conflicts or missing migrations were detected.
 
 I also ran the Venus example through the website using
@@ -272,9 +279,7 @@ The existing local database and system libraries were
 reused, so this was a fresh Python environment test,
 not a completely fresh machine installation.
 
-I kept the existing Django requirement and pinned
-InSillyClo and openpyxl to the versions used during
-these tests.
+I kept the existing Django requirement. InSillyClo and openpyxl were tested with the versions listed above.
 
 ## 13. User tutorial
 
