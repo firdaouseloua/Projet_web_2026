@@ -39,3 +39,12 @@
 .btn.tpl-btn.disabled:hover { background: #b9a9a9; cursor: not-allowed; transform: none; box-shadow: none; }
 
 .tpl-hint { margin: 0.6rem 0 0; font-size: 0.8rem; color: #800020; }
+
+/* Cartes des collections */
+.tpl-card h2 a { color: var(--burgundy); text-decoration: none; }
+.tpl-card h2 a:hover { text-decoration: underline; }
+
+.tpl-footer { text-align: center; }
+
+.tpl-count { margin: 0 0 0.8rem; color: #6b5b57; }
+.tpl-count strong { font-size: 1.4rem; color: var(--burgundy); }

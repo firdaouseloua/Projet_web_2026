@@ -1,26 +1,44 @@
 {% extends "base.html" %}
+{% load static %}
+
 {% block title %}Plasmid Collections{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/style_templates.css' %}">
+{% endblock %}
+
 {% block content %}
-        <h1>Plasmid Collections</h1>
-    <form method="get" class="search-bar" role="search">
-        <input type="search" name="q" value="{{ q }}" placeholder=" Search a collection" aria-label="Search a collection">
-        <button type="submit" class="btn">Search</button>
-    </form>
-    <a href="{% url 'plasmids:template_list' %}">
-            <button type="button" class="btn">Go to Campaign Templates &rarr;</button>
-    </a>
+  <h1 class="tpl-title">Plasmid Collections</h1>
+  <p class="tpl-subtitle">Browse the collections and explore their plasmids</p>
+
+  <form method="get" class="search-bar" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder="🔍 Search a collection" aria-label="Search a collection">
+    <button type="submit" class="btn">Search</button>
+  </form>
+
+  <p><a class="btn" href="{% url 'plasmids:template_list' %}">Go to Campaign Templates &rarr;</a></p>
+
+  <div class="tpl-grid">
     {% for collection in page %}
-        <div>
-            <h2>
-                <a href="{% url 'plasmids:collection_detail' collection.pk %}">
-                    {{ collection.name }}
-                </a>
-            </h2>
-            <p>{{ collection.description }}</p>
-            <p>{{ collection.n_plasmid }} plasmids : {% if collection.is_public %} <b>PUBLIC</b> {% else %} <b>PRIVATE</b> {% endif %}</p>
+      <article class="tpl-card">
+        {% if collection.is_public %}
+          <span class="tpl-badge public">PUBLIC</span>
+        {% else %}
+          <span class="tpl-badge private">PRIVATE</span>
+        {% endif %}
+
+        <h2><a href="{% url 'plasmids:collection_detail' collection.pk %}">{{ collection.name }}</a></h2>
+        <p class="tpl-description">{{ collection.description|default:"No description." }}</p>
+
+        <div class="tpl-footer">
+          <p class="tpl-count"><strong>{{ collection.n_plasmid }}</strong> plasmid{{ collection.n_plasmid|pluralize }}</p>
+          <a class="btn" href="{% url 'plasmids:collection_detail' collection.pk %}">View collection →</a>
         </div>
+      </article>
     {% empty %}
-        <p>No available collection for the moment.</p>
+      <p>No available collection for the moment.</p>
     {% endfor %}
-    {% include "partials/_pagination.html" %}
+  </div>
+
+  {% include "partials/_pagination.html" %}
 {% endblock %}
