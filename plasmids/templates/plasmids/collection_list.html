@@ -49,8 +49,7 @@
     #list .tpl-description {
         margin: 0;
         font-size: 1.05rem;
-        line-height: 1.7;
-    }
+        line-height: 1.7;}
 
     #list .tpl-footer { margin: 0; text-align: right; }
 
@@ -64,12 +63,19 @@
   <h1 class="tpl-title">Plasmid Collections</h1>
   <p class="tpl-subtitle">Browse plasmid collections and download their correspondance tables</p>
 
-  <form method="get" class="search-bar" role="search">
-    <input type="search" name="q" value="{{ q }}" placeholder=" Search a collection" aria-label="Search a collection">
+  <form method="get" class="search-bar" style="width: 100%; max-width: 850px;" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search collections or plasmids by terms separated with ' ; ' e.g. SPaga2; SPsrl1" aria-label="Search a collection">
     <button type="submit" class="btn">Search</button>
   </form>
-
-  <p><a class="btn" href="{% url 'plasmids:template_list' %}">Go to Campaign Templates &rarr;</a></p>
+    {% if user.is_authenticated %}
+      <a class="btn" href="{% url 'plasmids:collection_create' %}">+ New Private Collection</a>
+    {% else %}
+      <span class="btn disabled" aria-disabled="true" title="You must be logged in to create a collection">Create Private Collection</span>
+      <span class="tpl-hint">
+        <a href="{% url 'login' %}?next={% url 'plasmids:collection_create' %}">Log in</a> to create a collection.
+      </span>
+    {% endif %}
+    <p><a class="btn" href="{% url 'plasmids:template_list' %}">Go to Campaign Templates &rarr;</a></p>
 
   <div id="box" class="table-scroll">
     <div id="list" class="tpl-grid">

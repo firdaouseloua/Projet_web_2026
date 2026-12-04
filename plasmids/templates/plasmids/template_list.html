@@ -32,11 +32,18 @@
   <h1 class="tpl-title">Campaign Templates</h1>
   <p class="tpl-subtitle">Pick a template to prepare your next cloning campaign</p>
 
-  <form method="get" class="search-bar" role="search">
-    <input type="search" name="q" value="{{ q }}" placeholder=" Search a template" aria-label="Search a template">
+  <form method="get" class="search-bar" style="width: 100%; max-width: 850px;" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder=" Search a template by terms separated with ' ; ' e.g ConL;Promoter;6 parts" aria-label="Search a template">
     <button type="submit" class="btn">Search</button>
   </form>
-
+    {% if user.is_authenticated %}
+        <a class="btn" href="{% url 'plasmids:template_create' %}">+ New Private Template</a>
+    {% else %}
+        <span class="btn disabled" aria-disabled="true" title="You must be logged in to create a template">Create Private/Customized Template</span>
+        <span class="tpl-hint">
+            <a href="{% url 'login' %}?next={% url 'plasmids:template_create' %}">Log in</a> to create a template.
+        </span>
+    {% endif %}
   <p><a class="btn" href="{% url 'plasmids:collection_list' %}">&larr; Go to Plasmid Collections</a></p>
 
   <div id="box" class="table-scroll">
@@ -100,6 +107,12 @@
   <noscript>{% include "partials/_pagination.html" %}</noscript>
 <script>
     (function(){
+        const dlId = new URLSearchParams(window.location.search).get("download");
+        if (dlId && /^\d+$/.test(dlId)) {
+            history.replaceState(null, "", window.location.pathname);
+            window.location.href = "{% url 'plasmids:template_download' 0 %}".replace("/0/", `/${dlId}/`);
+        }
+
         const box=document.getElementById("box");
         const expend=document.getElementById("expend");
         expend.addEventListener("click", () => {
@@ -153,5 +166,6 @@
         }, {root:box, rootMargin:"100px"});
         observer.observe(loading);
 })();
+
 </script>
 {% endblock %}

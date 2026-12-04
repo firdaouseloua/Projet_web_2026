@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Create Template (.xlsx){% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/style_templates.css' %}">
+{% endblock %}
+
+{% block content %}
+<style>
+    .tpl-box { max-width: 900px; margin: 1rem auto; display: flex; flex-direction: column; gap: 1rem; }
+    .card { background: #fff; border: 1px solid #d8c6c6; border-radius: 6px; padding: 1rem 1.25rem; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .75rem; }
+    label { display: flex; flex-direction: column; gap: .25rem; font-weight: 600; font-size: .9rem; }
+    input, select { padding: .45rem .6rem; border: 1px solid #c9ced3; border-radius: 4px; font: inherit; }
+    .errors { background: #fdecea; border: 1px solid #b00020; color: #7a0016; border-radius: 6px; padding: .75rem 1rem; }
+</style>
+
+  <h1 class="tpl-title">Create New Template</h1>
+  <p><a class="btn" href="{% url 'plasmids:template_list' %}">&larr; Back to Templates</a></p>
+
+  <form method="post" class="tpl-box" novalidate>
+    {% csrf_token %}
+
+    {% if errors %}
+      <div class="errors">
+        <strong>Cannot create the template, please fix the following issue(s):</strong>
+        <ul>
+          {% for err in errors %}<li>{{ err }}</li>{% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    <div class="card">
+      <h3>Assembly settings</h3>
+      <div class="row">
+        <label>Restriction enzyme <input type="text" name="restriction_enzyme" placeholder="e.g. BsaI" required></label>
+        <label>Name <input type="text" name="name" placeholder="e.g. MoClo_L1" required></label>
+        <label>Output separator <input type="text" name="output_separator" value=";" required></label>
+        <label>Number of parts <input type="number" id="part-count" min="1" max="999" value="1" required></label>
+      </div>
+    </div>
+
+    <div id="parts"></div>
+
+    <div>
+      <button type="submit" class="btn">⬇ Generate &amp; Download .xlsx</button>
+    </div>
+  </form>
+
+<script>
+  const countInput = document.getElementById("part-count");
+  const container = document.getElementById("parts");
+
+  function renderParts() {
+    const n = Math.max(1, Math.min(30, Number(countInput.value) || 1));
+    const old = [...container.querySelectorAll(".part-item")].map(el => ({
+      name: el.querySelector('[name="part_name"]').value,
+      types: el.querySelector('[name="part_types"]').value,
+      opt: el.querySelector('[name="is_optional"]').value,
+      inOut: el.querySelector('[name="in_output_name"]').value,
+      sep: el.querySelector('[name="part_separator"]').value,
+    }));
+
+    container.innerHTML = "";
+    for (let i = 0; i < n; i++) {
+      const d = old[i] || { name: "", types: "", opt: "False", inOut: "True", sep: "" };
+      const div = document.createElement("div");
+      div.className = "card part-item";
+      div.style.marginBottom = ".75rem";
+      div.innerHTML = `
+        <strong>Part ${i + 1}</strong>
+        <div class="row" style="margin-top:.5rem;">
+          <label>Part name <input type="text" name="part_name" required value="${d.name}"></label>
+          <label>Part types <input type="text" name="part_types" value="${d.types}"></label>
+          <label>Is optional part
+            <select name="is_optional">
+              <option value="False" ${d.opt === "False" ? "selected" : ""}>False</option>
+              <option value="True" ${d.opt === "True" ? "selected" : ""}>True</option>
+            </select>
+          </label>
+          <label>Part name in output name
+            <select name="in_output_name">
+              <option value="True" ${d.inOut === "True" ? "selected" : ""}>True</option>
+              <option value="False" ${d.inOut === "False" ? "selected" : ""}>False</option>
+            </select>
+          </label>
+          <label>Part separator <input type="text" name="part_separator" value="${d.sep}"></label>
+        </div>`;
+      container.appendChild(div);
+    }
+  }
+
+  countInput.addEventListener("input", renderParts);
+  renderParts();
+</script>
+{% endblock %}

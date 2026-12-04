@@ -93,7 +93,9 @@
       </svg>
 
       <p class="seqmap-legend">
-        {% for l in seqmap.legend %}<span style="color: {{ l.color }}">■ {{ l.enzyme }} ({{ l.count }})</span>{% endfor %}
+        {% for l in seqmap.legend %}
+          <span><svg width="10" height="10" aria-hidden="true"><rect width="10" height="10" fill="{{ l.color }}"/></svg> {{ l.enzyme }} ({{ l.count }})</span>
+        {% endfor %}
       </p>
     </div>
   </section>
