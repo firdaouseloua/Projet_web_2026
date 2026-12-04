@@ -6,8 +6,9 @@ from Bio.SeqFeature import FeatureLocation, SeqFeature
 from Bio.SeqRecord import SeqRecord
 from django.test import TestCase
 from django.urls import reverse
+from django.contrib.auth.models import AnonymousUser
 
-from plasmids.models import Plasmid
+from plasmids.models import Plasmid, Collection, CollectionPlasmid
 from .filters import ALL_ENZYMES, RESTRICTION_ENZYMES, search_plasmids
 from .forms import PlasmidSearchForm
 from .genbank_info import parse_genbank, sequence_stats
@@ -15,25 +16,25 @@ from .views import RESULTS_PER_PAGE
 
 
 class PlasmidTestMixin:
-    def create_plasmid(self, name, sequence="", plasmid_type=""):
-        return Plasmid.objects.create(
-            identifier=f"id-{name}",
-            name=name,
-            sequence=sequence,
-            plasmid_type=plasmid_type,
-        )
+    def create_plasmid(self, name, sequence="", plasmid_type="", collection=None):
+        plasmid = Plasmid.objects.create(identifier=f"id-{name}", name=name,
+                                     sequence=sequence, plasmid_type=plasmid_type)
+        if collection is None:
+            collection, _ = Collection.objects.get_or_create(name="Public test", is_public=True)
+        CollectionPlasmid.objects.create(collection=collection, plasmid=plasmid)
+        return plasmid
 
 
 class PlasmidSearchFormTests(PlasmidTestMixin, TestCase):
     def test_empty_form_is_valid_and_leaves_filters_unset(self):
-        form = PlasmidSearchForm(data={})
+        form = PlasmidSearchForm(data={}, user=AnonymousUser())
 
         self.assertTrue(form.is_valid(), form.errors)
         self.assertEqual(form.cleaned_data["motif"], "")
         self.assertEqual(form.cleaned_data["restriction_sites"], [])
 
     def test_motif_is_trimmed_and_normalized_to_uppercase(self):
-        form = PlasmidSearchForm(data={"motif": " ac gt "})
+        form = PlasmidSearchForm(data={"motif": " ac gt "}, user=AnonymousUser())
 
         self.assertTrue(form.is_valid(), form.errors)
         self.assertEqual(form.cleaned_data["motif"], "ACGT")
@@ -41,7 +42,7 @@ class PlasmidSearchFormTests(PlasmidTestMixin, TestCase):
     def test_non_dna_motifs_are_rejected(self):
         for motif in ("ACNT", "ACGU", "123", "A-G"):
             with self.subTest(motif=motif):
-                form = PlasmidSearchForm(data={"motif": motif})
+                form = PlasmidSearchForm(data={"motif": motif}, user=AnonymousUser())
 
                 self.assertFalse(form.is_valid())
                 self.assertIn("motif", form.errors)
@@ -52,7 +53,7 @@ class PlasmidSearchFormTests(PlasmidTestMixin, TestCase):
         self.create_plasmid("three", plasmid_type="Assembly")
         self.create_plasmid("four", plasmid_type="")
 
-        form = PlasmidSearchForm()
+        form = PlasmidSearchForm(user=AnonymousUser())
 
         self.assertEqual(
             form.fields["plasmid_type"].choices,
@@ -65,7 +66,7 @@ class PlasmidSearchFormTests(PlasmidTestMixin, TestCase):
             ({"restriction_sites": ["Unknown"]}, "restriction_sites"),
         ):
             with self.subTest(field=field):
-                form = PlasmidSearchForm(data=data)
+                form = PlasmidSearchForm(data=data, user=AnonymousUser())
 
                 self.assertFalse(form.is_valid())
                 self.assertIn(field, form.errors)
@@ -73,11 +74,11 @@ class PlasmidSearchFormTests(PlasmidTestMixin, TestCase):
     def test_each_configured_restriction_enzyme_is_a_valid_choice(self):
         for enzyme in RESTRICTION_ENZYMES:
             with self.subTest(enzyme=enzyme):
-                form = PlasmidSearchForm(data={"restriction_sites": [enzyme]})
+                form = PlasmidSearchForm(data={"restriction_sites": [enzyme]}, user=AnonymousUser())
 
                 self.assertTrue(form.is_valid(), form.errors)
 
-        all_form = PlasmidSearchForm(data={"restriction_sites": [ALL_ENZYMES]})
+        all_form = PlasmidSearchForm(data={"restriction_sites": [ALL_ENZYMES]}, user=AnonymousUser())
         self.assertTrue(all_form.is_valid(), all_form.errors)
 
 
@@ -99,9 +100,10 @@ class PlasmidSearchFilterTests(PlasmidTestMixin, TestCase):
             "restriction_sites": [],
         }
         data.update(filters)
-        form = PlasmidSearchForm(data=data)
+        user = AnonymousUser()
+        form = PlasmidSearchForm(data=data, user=user)
         self.assertTrue(form.is_valid(), form.errors)
-        return list(search_plasmids(form.cleaned_data))
+        return list(search_plasmids(form.cleaned_data, user=user))
 
     def test_no_filters_returns_all_plasmids_in_name_order(self):
         self.assertEqual(
@@ -374,3 +376,32 @@ class GenbankInfoTests(TestCase):
             }],
         )
         self.assertTrue(any(site["enzyme"] == "EcoRI" for site in sites))
+
+
+class PrivacyTests(PlasmidTestMixin, TestCase):
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        User = get_user_model()
+        self.owner = User.objects.create_user(email="o@x.fr", password="pw", first_name="Owner", last_name="Test")
+        self.other = User.objects.create_user(email="t@x.fr", password="pw", first_name="Other", last_name="User")
+        private = Collection.objects.create(name="Mine", is_public=False, owner=self.owner)
+        self.secret = self.create_plasmid("Secret", "AAAA", "Z", collection=private)
+
+    def names(self):
+        r = self.client.get(reverse("search:results"))
+        return [p.name for p in r.context["page"].object_list]
+
+    def test_anonymous_cannot_see_private_plasmid(self):
+        self.assertNotIn("Secret", self.names())
+        r = self.client.get(reverse("search:plasmid_detail", args=[self.secret.pk]))
+        self.assertEqual(r.status_code, 404)
+        r = self.client.get(reverse("search:plasmid_fasta", args=[self.secret.pk]))
+        self.assertEqual(r.status_code, 404)
+
+    def test_other_user_cannot_see_private_plasmid(self):
+        self.client.force_login(self.other)
+        self.assertNotIn("Secret", self.names())
+
+    def test_owner_sees_private_plasmid(self):
+        self.client.force_login(self.owner)
+        self.assertIn("Secret", self.names())
