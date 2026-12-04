@@ -1,0 +1,21 @@
+<form method="get" action="{% url 'search:results' %}" class="search-form">
+  {% for field in form %}
+  <div class="field{% if field.errors %} has-error{% endif %}">
+    {{ field.label_tag }}
+    {{ field }}
+    {% if field.errors %}
+    <ul class="errorlist">
+      {% for error in field.errors %}<li>{{ error }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+    {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+  </div>
+  {% endfor %}
+
+  {% if sort %}
+  <input type="hidden" name="sort" value="{{ sort }}">
+  <input type="hidden" name="dir" value="{{ direction }}">
+  {% endif %}
+
+  <button type="submit">{{ button_label|default:"Search" }}</button>
+</form>
