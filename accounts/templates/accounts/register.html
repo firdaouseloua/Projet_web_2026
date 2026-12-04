@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Register - PlaSSSmid{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/style_registration_login.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="auth-card">
+  <h2>Create an account</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">Create my account</button>
+  </form>
+</section>
+{% endblock %}
+
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Register</button>
+</form>
