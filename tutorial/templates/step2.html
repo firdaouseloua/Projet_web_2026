@@ -7,11 +7,17 @@
 
 {% block content %}
 {% include "partials/_summary.html" %}
+<h1 class="page-title">Step 2 : Find a plasmid</h1>
+<p class="page-subtitle">Read the plasmid table and explore the details of a plasmid</p>
 
-  <h2>Read a plasmid card</h2>
+<section class="account-info campaign-guide">
+
+  <h2>Read the plasmid table</h2>
 
   <p>
-    Each plasmid in the list is summarised by a card.
+    Each collection page lists its plasmids in a table.
+    Every row is one plasmid and every column gives one
+    key property.
   </p>
 
   <div class="benefits">
@@ -19,46 +25,154 @@
     <div class="benefit">
       <h3>Name</h3>
       <p>
-        The identifier of the plasmid, which you can click
-        to open its full page.
+        The identifier of the plasmid. Click on it to open
+        its detail page.
       </p>
     </div>
 
     <div class="benefit">
-      <h3>Backbone</h3>
+      <h3>Type</h3>
       <p>
-        The vector the plasmid is built on.
+        The kind of plasmid, for example a part, a backbone
+        or an assembled construct.
       </p>
     </div>
 
     <div class="benefit">
-      <h3>Resistance marker</h3>
+      <h3>Length</h3>
       <p>
-        The antibiotic resistance carried by the plasmid.
+        The size of the plasmid sequence in base pairs (bp).
       </p>
     </div>
 
     <div class="benefit">
-      <h3>Size</h3>
+      <h3>GC content</h3>
       <p>
-        The length of the plasmid sequence in base pairs.
+        The percentage of guanine and cytosine bases in the
+        sequence.
       </p>
     </div>
 
   </div>
 
-  <h2>Open a plasmid page</h2>
+  <h2>Sort the table</h2>
 
   <p>
-    Click on a plasmid name to open its detail page. It
-    displays the full description, the features and the
-    sequence information of the plasmid.
+    Click on a column header to sort the table by
+    <strong>name</strong>, <strong>type</strong>,
+    <strong>length</strong> or <strong>GC content</strong>.
+    Click again to reverse the order.
   </p>
 
   <p class="campaign-note">
-    <strong>Next step:</strong> If you already know which
-    plasmid you need, learn how to find it quickly in
-    Step 2.
+    <strong>Tip:</strong> Sort by length to quickly find
+    the smallest parts or the largest constructs.
+  </p>
+
+  <h2>Open a plasmid page</h2>
+
+  <p>
+    Click on the name of a plasmid to open its detail page.
+    It gathers everything known about this plasmid.
+  </p>
+
+  <figure class="campaign-screenshot">
+    <img
+      src="{% static 'images/tutorial/plasmid_detail.png' %}"
+      alt="Detail page of a plasmid"
+      loading="lazy"
+    >
+    <figcaption>
+      Figure 2 : The detail page of a plasmid.
+    </figcaption>
+  </figure>
+
+  <h2>Description of the plasmid</h2>
+
+  <div class="benefits">
+
+    <div class="benefit">
+      <h3>Date</h3>
+      <p>The date the plasmid was added or created.</p>
+    </div>
+
+    <div class="benefit">
+      <h3>Type</h3>
+      <p>The category of the plasmid.</p>
+    </div>
+
+    <div class="benefit">
+      <h3>Length and GC content</h3>
+      <p>
+        The size in base pairs and the percentage of G and C
+        bases.
+      </p>
+    </div>
+
+    <div class="benefit">
+      <h3>Collection</h3>
+      <p>The collection the plasmid belongs to.</p>
+    </div>
+
+  </div>
+
+  <p>
+    The page also shows the <strong>ACGT composition</strong>,
+    which is the number or proportion of A, C, G and T bases
+    in the sequence.
+  </p>
+
+  <h2>Explore the sequence</h2>
+
+  <div class="benefits">
+
+    <div class="benefit">
+      <h3>Sequence map</h3>
+      <p>
+        A graphical view of the plasmid with the restriction
+        sites placed along the sequence.
+      </p>
+    </div>
+
+    <div class="benefit">
+      <h3>Annotations</h3>
+      <p>
+        The features of the plasmid, such as promoters, genes
+        or resistance markers, with their positions.
+      </p>
+    </div>
+
+    <div class="benefit">
+      <h3>Restriction sites</h3>
+      <p>
+        A table listing each restriction enzyme and the
+        position of its cutting sites on the sequence.
+      </p>
+    </div>
+
+    <div class="benefit">
+      <h3>Full sequence</h3>
+      <p>
+        The complete DNA sequence of the plasmid, shown at
+        the bottom of the page.
+      </p>
+    </div>
+
+  </div>
+
+  <h2>Download the FASTA file</h2>
+
+  <p>
+    Click the <strong>Download FASTA</strong> button on the
+    detail page to save the sequence of the plasmid in FASTA
+    format. You can then use it in other tools or in your own
+    campaigns.
+  </p>
+
+  <p class="campaign-note">
+    <strong>Next step:</strong> Once you have found the right
+    plasmids, learn how to use them in a simulation in
+    Step 3.
   </p>
 
 </section>
