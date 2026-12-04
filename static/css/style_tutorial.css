@@ -292,3 +292,83 @@
 }
 
 .signup-btn:hover { background: #04a97a; }
+
+/* Campaign tutorial: because the form needs a user manual too  "Fuck it" :) */
+
+.campaign-guide h3 {
+    color: var(--burgundy);
+}
+
+.campaign-guide .benefits {
+    margin: 1.25rem 0;
+}
+
+.campaign-note {
+    background: #fff8eb;
+    border-left: 5px solid #fb8b24;
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+}
+
+.campaign-option {
+    background: #fff;
+    border: 1px solid #d8c3bf;
+    border-radius: 10px;
+    margin: 1rem 0;
+    padding: 1rem 1.25rem;
+}
+
+.campaign-option summary {
+    cursor: pointer;
+    color: var(--burgundy);
+    font-weight: 700;
+    font-size: 1.05rem;
+}
+
+.campaign-option[open] summary {
+    margin-bottom: 1rem;
+}
+
+.campaign-table-wrapper {
+    overflow-x: auto;
+}
+
+.campaign-parameter-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    text-align: left;
+}
+
+.campaign-parameter-table th {
+    background: var(--burgundy);
+    color: white;
+}
+
+.campaign-parameter-table th,
+.campaign-parameter-table td {
+    padding: 0.8rem;
+    border: 1px solid #e5d8d1;
+}
+
+.campaign-parameter-table tbody tr:nth-child(even) {
+    background: #fcf8f6;
+}
+
+.campaign-code {
+    padding: 1rem;
+    background: #f5efed;
+    border: 1px solid #d8c3bf;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 0.9rem;
+}
+
+.campaign-instructions {
+    padding-left: 1.5rem;
+}
+
+.campaign-instructions li {
+    padding: 0.35rem 0;
+}
