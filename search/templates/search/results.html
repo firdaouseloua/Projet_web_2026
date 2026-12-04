@@ -14,13 +14,29 @@
   {{ form.as_p }}
   <button type="submit" class="btn">Refine</button>
 </form>
+{# results.html #}
+{% include "search/_form.html" with button_label="Refine" %}
 
-<p>{{ total }} plasmid{{ total|pluralize }} found{{ total|pluralize }}.</p>
+<p>{{ total }} plasmid{{ total|pluralize }} found.</p>
 
 {% if page.object_list %}
 <table>
   <thead>
     <tr><th>Nom</th><th>Type</th><th>Collection</th></tr>
+    <tr>
+      {% for h in headers %}
+      <th>
+        {% if h.sortable %}
+          <a href="?{{ h.query }}" class="sort-link{% if h.active %} active{% endif %}"
+            title="Trier par {{ h.label }}">
+            {{ h.label }} <span class="sort-arrow">{{ h.arrow }}</span>
+          </a>
+        {% else %}
+          {{ h.label }}
+        {% endif %}
+      </th>
+      {% endfor %}
+    </tr>
   </thead>
   <tbody>
     {% for plasmid in page %}
@@ -35,15 +51,25 @@
 
 <nav class="pagination">
   {% if page.has_previous %}
-    <a href="?{{ querystring }}&page={{ page.previous_page_number }}">« Previous</a>
+    <a href="?{{ querystring }}&page=1">« First</a>
+    <a href="?{{ querystring }}&page={{ page.previous_page_number }}">‹ Previous</a>
+  {% else %}
+    <span class="disabled">« First</span>
+    <span class="disabled">‹ Previous</span>
   {% endif %}
+
   <span>Page {{ page.number }} / {{ page.paginator.num_pages }}</span>
+
   {% if page.has_next %}
-    <a href="?{{ querystring }}&page={{ page.next_page_number }}">Next »</a>
+    <a href="?{{ querystring }}&page={{ page.next_page_number }}">Next ›</a>
+    <a href="?{{ querystring }}&page={{ page.paginator.num_pages }}">Last »</a>
+  {% else %}
+    <span class="disabled">Next ›</span>
+    <span class="disabled">Last »</span>
   {% endif %}
 </nav>
 {% else %}
-  <p>Aucun résultat.</p>
+  <p>No results found.</p>
 {% endif %}
 
 {% endblock %}
