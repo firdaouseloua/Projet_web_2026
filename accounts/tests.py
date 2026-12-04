@@ -121,7 +121,7 @@ class RegisterViewTests(TestCase):
         response = self.client.get(reverse("register"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, '<form method="post">')
+        self.assertContains(response, '<form method="post" action="/register/">')
         self.assertContains(response, 'name="csrfmiddlewaretoken"')
 
     def test_valid_post_creates_user_with_hashed_password_and_logs_them_in(self):
@@ -145,8 +145,8 @@ class RegisterViewTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertFalse(Utilisateur.objects.exists())
-        self.assertIn("email", response.context["form"].errors)
-        self.assertIn("password2", response.context["form"].errors)
+        self.assertIn("email", response.context["register_form"].errors)
+        self.assertIn("password2", response.context["register_form"].errors)
 
     def test_registration_post_without_csrf_token_is_rejected(self):
         csrf_client = Client(enforce_csrf_checks=True)
@@ -180,6 +180,25 @@ class RegisterViewTests(TestCase):
 
         self.assertRedirects(response, reverse("dashboard"))
         self.assertEqual(Utilisateur.objects.count(), 1)
+
+    def test_duplicate_email_shows_error_and_disables_form(self):
+        Utilisateur.objects.create_user(
+            email="a@b.com",
+            first_name="A",
+            last_name="B",
+            password="Str0ngPass!123",
+        )
+        response = self.client.post(reverse("register"), {
+            "email": "A@B.com",
+            "first_name": "A",
+            "last_name": "B",
+            "password1": "Str0ngPass!123",
+            "password2": "Str0ngPass!123",
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "This email is already assigned to a user.")
+        self.assertContains(response, "<fieldset disabled>")
+        self.assertEqual(Utilisateur.objects.filter(email__iexact="a@b.com").count(), 1)    
 
 class LoginLogoutTests(TestCase):
     password = "Existing-password-490!"
@@ -250,3 +269,5 @@ class UserModelTests(TestCase):
 
         self.assertTrue(admin.is_staff)
         self.assertTrue(admin.is_superuser)
+
+        

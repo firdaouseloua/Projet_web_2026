@@ -22,16 +22,25 @@ def login_register(request):
         "register_form": RegisterForm(auto_id="reg_%s"),
     })
 
+
 def register(request):
     if request.user.is_authenticated:
         return redirect("dashboard")
-    form = RegisterForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        user = form.save()
-        login(request, user)
-        messages.success(request, "Created account, Hi !")
-        return redirect("welcome")
-    return render(request, "accounts/register.html", {"form": form})
+
+    if request.method == "POST":
+        register_form = RegisterForm(request.POST, auto_id="reg_%s")
+        if register_form.is_valid():
+            user = register_form.save()
+            login(request, user)
+            messages.success(request, "Created account, Hi !")
+            return redirect("welcome")
+    else:
+        register_form = RegisterForm(auto_id="reg_%s")
+
+    return render(request, "accounts/login.html", {
+        "form": LoginForm(request),
+        "register_form": register_form,
+    })
 
 
 @login_required
