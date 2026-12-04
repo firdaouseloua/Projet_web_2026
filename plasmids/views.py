@@ -95,7 +95,6 @@ def collection_archive_dw(request, pk):
         for entry in entries.iterator():
             if not entry.plasmid.genbank:
                 continue
-
             filename = os.path.basename((entry.filename or entry.plasmid.identifier).strip())
             if not filename.lower().endswith((".gb", ".gbk")):
                 filename = f"{filename}.gb"
