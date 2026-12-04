@@ -1,14 +1,21 @@
 {% extends "base.html" %}
-{% block title %}Campaign Templates{% endblock %}
+{% load static %}
+
+{% block title %}{{ collection.name }}{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/style_collection.css' %}">
+{% endblock %}
+
 {% block content %}
     <h1>Campaign Templates</h1>
 
-    <form method="get" style="margin-bottom: 12px;">
-        <input type="search" name="q" value="{{ q }}" placeholder="Search a template">
-        <button type="submit">Search</button>
+    <form method="get" class="search-bar" role="search">
+        <input type="search" name="q" value="{{ q }}" placeholder=" Search a template" aria-label="Search a template">
+        <button type="submit" class="btn">Search</button>
     </form>
     <a href="{% url 'plasmids:collection_list' %}">
-            <button type="button">&larr; Go to Plasmid Collections</button>
+            <a class="btn" href="{% url 'plasmids:collection_list' %}">&larr; Go to Plasmid Collections</a>
     </a>
     {% for template in page %}
         <div>

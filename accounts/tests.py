@@ -201,7 +201,7 @@ class LoginLogoutTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(self.client.session["_auth_user_id"], str(self.user.pk))
 
-    def test_wrong_password_is_rejected(self):
+    def test_wrong_password(self):
         response = self.client.post(
             reverse("login"),
             {"username": self.user.email, "password": "wrong-password"},

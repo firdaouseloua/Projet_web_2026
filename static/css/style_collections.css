@@ -1,0 +1,31 @@
+.collection-title,
+.collection-subtitle { color: var(--burgundy); text-align: center; }
+
+.table-card {
+  max-width: 800px;
+  margin: 1.5rem auto;
+  overflow-x: auto;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.plasmid-table { width: 100%; border-collapse: collapse; }
+.plasmid-table th, .plasmid-table td { padding: 0.8rem 1rem; text-align: center; }
+.plasmid-table th { background: var(--burgundy); color: #fff; }
+.plasmid-table td { border-bottom: 1px solid #efe3e1; }
+.plasmid-table tbody tr:nth-child(even) { background: #faf5f4; }
+.plasmid-table tbody tr:hover { background: #f3e3e3; }
+.plasmid-table a { font-weight: 700; text-decoration: none; }
+
+.type-badge {
+  display: inline-block;
+  padding: 0.2rem 0.7rem;
+  background: #efe3e1;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.back { text-align: center; margin-top: 2rem; }
+.btn.btn-back { background: #fb8b24; color: #fff; }
+.btn.btn-back:hover { background: #e0701a; }

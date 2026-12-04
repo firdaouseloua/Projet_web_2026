@@ -12,7 +12,7 @@
 
 <form method="get" action="{% url 'search:results' %}">
   {{ form.as_p }}
-  <button type="submit">Refine</button>
+  <button type="submit" class="btn">Refine</button>
 </form>
 
 <p>{{ total }} plasmid{{ total|pluralize }} found{{ total|pluralize }}.</p>
@@ -20,28 +20,14 @@
 {% if page.object_list %}
 <table>
   <thead>
-    <tr>
-      {% for h in headers %}
-      <th>
-        {% if h.sortable %}
-          <a href="?{{ h.query }}" style="color: inherit; text-decoration: none;">{{ h.label }} {{ h.arrow }}</a>
-        {% else %}
-          {{ h.label }}
-        {% endif %}
-      </th>
-      {% endfor %}
-    </tr>
+    <tr><th>Nom</th><th>Type</th><th>Collection</th></tr>
   </thead>
   <tbody>
     {% for plasmid in page %}
     <tr>
       <td><a href="{% url 'search:plasmid_detail' plasmid.pk %}">{{ plasmid.name }}</a></td>
-      <td>{{ plasmid.plasmid_type|default:"—" }}</td>
-      <td>{{ plasmid.length }} pb</td>
-      <td>{% if plasmid.gc is not None %}{{ plasmid.gc }} %{% else %}—{% endif %}</td>
-      <td>
-        {% for enzyme, count in plasmid.sites %}{{ enzyme }} ({{ count }}){% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}
-      </td>
+      <td>{{ plasmid.plasmid_type }}</td>
+      <td>{% for c in plasmid.entries.all %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
     </tr>
     {% endfor %}
   </tbody>

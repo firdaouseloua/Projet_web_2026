@@ -47,3 +47,38 @@
   text-align: justify;
   opacity: 0.85;
 }
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 560px;
+  margin: 1.5rem auto;
+  padding: 0.4rem;
+  background: #fff;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.search-bar:focus-within {
+  border-color: var(--burgundy);
+  box-shadow: 0 4px 12px rgba(128, 0, 32, 0.25);
+}
+
+.search-bar input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 1rem;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #243041;
+  font: inherit;
+}
+
+.search-bar .btn {
+  padding: 0.65rem 1.5rem;
+  border-radius: 999px;
+}
