@@ -7,7 +7,61 @@
 
 {% block content %}
 {% include "partials/_summary.html" %}
-<h1 class="page-title">Step 2 - Select a plasmid</h1>
-<p class="page-subtitle">Learn how to choose and view details of a specific plasmid</p>
+
+  <h2>Read a plasmid card</h2>
+
+  <p>
+    Each plasmid in the list is summarised by a card.
+  </p>
+
+  <div class="benefits">
+
+    <div class="benefit">
+      <h3>Name</h3>
+      <p>
+        The identifier of the plasmid, which you can click
+        to open its full page.
+      </p>
+    </div>
+
+    <div class="benefit">
+      <h3>Backbone</h3>
+      <p>
+        The vector the plasmid is built on.
+      </p>
+    </div>
+
+    <div class="benefit">
+      <h3>Resistance marker</h3>
+      <p>
+        The antibiotic resistance carried by the plasmid.
+      </p>
+    </div>
+
+    <div class="benefit">
+      <h3>Size</h3>
+      <p>
+        The length of the plasmid sequence in base pairs.
+      </p>
+    </div>
+
+  </div>
+
+  <h2>Open a plasmid page</h2>
+
+  <p>
+    Click on a plasmid name to open its detail page. It
+    displays the full description, the features and the
+    sequence information of the plasmid.
+  </p>
+
+  <p class="campaign-note">
+    <strong>Next step:</strong> If you already know which
+    plasmid you need, learn how to find it quickly in
+    Step 2.
+  </p>
+
+</section>
+
 {% include "partials/_nav_steps.html" %}
 {% endblock %}
