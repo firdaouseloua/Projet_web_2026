@@ -1,136 +1,68 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Plasmid Collections{% endblock %}
 
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/style_templates.css' %}">
+{% endblock %}
+
 {% block content %}
 <style>
-    .table-scroll { max-height: 420px; overflow-y: auto; border: 1px solid #c9ced3;}
-    .table-scroll { max-height: 80vh;}
-    .table-scroll table { width: 100%; border-collapse: collapse; table-layout: fixed;}
-    .table-scroll th {position: sticky; top: 0; text-align: center; background-color: var(--burgundy); border: 1px solid #000000;}
-    .table-scroll td { padding: .5rem .75rem; text-align: center; border: 1px solid #000000;; overflow-wrap: break-word;}
-    .table-scroll tbody tr:nth-child(even) { background: #7c080059; height: 25px; }
-    .table-scroll tbody tr:nth-child(odd) { background: #ffdca84f; height: 25px; }
-    .table-scroll th:nth-child(1) { color: white; width: 18%; font-size: 1.2rem; font-weight: 20px;}
-    .table-scroll td:nth-child(1) { width: 18%; } 
-    .table-scroll th:nth-child(2) { color: white; width: 10%; font-size: 1.2rem; font-weight: 20px;}
-    .table-scroll td:nth-child(2) { width: 10%; } 
-    .table-scroll th:nth-child(3) { color: white; width: 60%; text-align: center; font-size: 1.2rem; font-weight: 20px;}
-    .table-scroll td:nth-child(3) { width: 60%; text-align: left;} 
-    .table-scroll th:nth-child(4) { color: white; width: 12%; font-size: 1.2rem; font-weight: 20px;}
-    .table-scroll td:nth-child(4) { width: 12%; } 
-    .table-scroll th:nth-child(5) { color: white; width: 12%; font-size: 1.2rem; font-weight: 20px;}
-    .table-scroll td:nth-child(5) { width: 12%; } 
-    #loading { padding: .75rem; text-align: center; opacity: .7;}
-    #box {
-  width: 80vw;
-  max-width: none;
-  margin-left: calc(50% - 40vw);
-}
+    .table-scroll { max-height: 80vh; overflow-y: auto; border: 1px solid #c9ced3; }
+    #loading { padding: .75rem; text-align: center; opacity: .7; }
+
+    #box { width: min(95vw, 1650px); max-width: none; margin-left: calc(50% - min(95vw, 1650px) / 2); border: none; }
+
+    #list { display: flex; flex-direction: column; gap: 1.25rem; padding: .5rem .25rem 1rem; }
+    #list .tpl-card {
+        display: grid;
+        grid-template-columns: 510px 1fr auto;
+        align-items: center;
+        gap: 1.75rem;
+        width: auto;
+        min-height: 0;
+        padding: 1.4rem 1.75rem;
+        text-align: left;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    #list .tpl-left {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .75rem;
+    }
+    #list .tpl-badge { position: static; margin: 0; white-space: nowrap; }
+    #list .tpl-card h2 { margin: 0; font-size: 1.4rem; width: auto; }
+    #list .tpl-card:hover h2 { text-decoration: underline; }
+
+    #list .tpl-badge.count {
+        background-color: #e67e22;
+        color: #ffffff;
+        text-decoration: none;
+        transition: background-color .15s ease;
+    }
+
+    #list .tpl-description {
+        margin: 0;
+        font-size: 1.05rem;
+        line-height: 1.7;
+    }
+
+    #list .tpl-footer { margin: 0; text-align: right; }
+
+    @media (max-width: 900px) {
+        #list .tpl-card { grid-template-columns: 1fr; gap: 1rem; }
+        #list .tpl-description { padding-left: 0; border-left: none; }
+        #list .tpl-footer { text-align: left; }
+    }
 </style>
-    <h1 style=" font-size: 2rem; font-weight: 800; text-align: center; color: var(--burgundy); margin: 0rem 0 1rem; letter-spacing: 0.03em;">Plasmid Collections</h1>
-    <form method="get" style="margin-bottom: 12px;">
-        <input type="search" name="q" value="{{q}}" placeholder="Search a collection">
-        <button type="submit">Search</button>
-    </form>
-    <a href="{% url 'plasmids:template_list' %}" >
-            <button type="button" style="margin-bottom: 12px;">Go to Campaign Templates &rarr;</button>
-    </a>
-    <div id="box" class="table-scroll">
-        <table>
-            <thread>
-                <tr><th>Name</th><th>Visibility</th><th>Description</th><th>Number of Plasmids</th><th>Correspondance Table</th></tr>
-            </thread>
-            <tbody id="list">
-                {% for collection in page %}
-                    <tr>
-                        <td><a href="{% url 'plasmids:collection_detail' collection.pk %}">{{ collection.name }}</a></td>
-                        <td>{% if collection.is_public %}<b>PUBLIC</b>{% else %}<b>PRIVATE</b>{% endif %}</td>
-                        <td>
-                            {% if collection.description %}
-                                {% if collection.description|length > 100 %}
-                                    <span class="desc_short">{{ collection.description|truncatechars:100 }}</span>
-                                    <span class="desc_full" hidden>{{ collection.description }}</span>
-                                    <button type="button" class="show_desc" style="background: none; border: none; padding: 0; font: inherit; color: var(--burgundy, #800020); text-decoration: underline; cursor: pointer;">Show</button>
-                                {% else %}{{ collection.description }}
-                                {% endif %}
-                            {% else %}
-                                No description available.
-                            {% endif %}
-                        </td>
-                        <td>{{ collection.n_plasmid }}</td>
-                        <td><a href="{% url 'plasmids:correspondance_table_download' collection.pk %}">Click to download</a></td>
-                    </tr>
-                    {% empty %}
-                    <tr><td colspan="4">No available collection at the moment.</td></tr>
-                    {% endfor %}
-            </tbody>
-        </table>
-        {% if page.has_next %}
-            <div id="loading" data-next="{{page.next_page_number}}" data-q="{{q}}"> ...Loading... </div>
-        {% endif %}
-    </div>
-    <button type="button" id="expend" hidden></button>
-    <noscript>{% include "partials/_pagination.html" %}</noscript>
 
-<script>
-    (function(){
-        const box=document.getElementById("box");
-        const expend=document.getElementById("expend");
-        expend.addEventListener("click", () => {
-            const open=box.classList.toggle("expended");
-            expend.textContent=open ? "collapse table":"expend table";
-
-        });
-        
-        const loading=document.getElementById("loading");
-        if(!loading) return;
-        const list=document.getElementById("list");
-        const q=loading.dataset.q
-        let next=Number(loading.dataset.next)
-        let is_loading=false;
-        list.addEventListener("click", (e) => {
-            const btn = e.target.closest(".show_desc");
-            if (!btn) return;
-
-            const td = btn.closest("td");
-            const shortSpan = td.querySelector(".desc_short");
-            const fullSpan = td.querySelector(".desc_full");
-            const showingFull = fullSpan.hidden;
-
-            shortSpan.hidden = showingFull;
-            fullSpan.hidden = !showingFull;
-            btn.textContent = showingFull ? "Hide" : "Show";
-        });
-        const observer=new IntersectionObserver(async (entries) => {
-            if(!entries[0].isIntersecting || is_loading) return;
-            is_loading=true;
-            try {
-                const params=new URLSearchParams({page:next});
-                if (q) params.set("q", q);
-                const res=await fetch("?" + params.toString());
-                if(!res.ok) throw new Error(res.status);
-                const doc=new DOMParser().parseFromString(await res.text(), "text/html");
-                list.append(...doc.querySelectorAll("#list > tr"));
-                const nextloading=doc.getElementById("loading");
-                if(nextloading){
-                    next=Number(nextloading.dataset.next);
-                    is_loading=false;
-                }
-                else{
-                    observer.disconnect();
-                    loading.remove();
-                }
-            }
-            catch(err){
-                is_loading=false;
-            }
-        }, {root:box, rootMargin:"100px"});
-        observer.observe(loading);
-})();
-</script>
-{% endblock %}
-  <h1 class="list-title">Plasmid Collections</h1>
+  <h1 class="tpl-title">Plasmid Collections</h1>
+  <p class="tpl-subtitle">Browse plasmid collections and download their correspondance tables</p>
 
   <form method="get" class="search-bar" role="search">
     <input type="search" name="q" value="{{ q }}" placeholder=" Search a collection" aria-label="Search a collection">
@@ -139,24 +71,116 @@
 
   <p><a class="btn" href="{% url 'plasmids:template_list' %}">Go to Campaign Templates &rarr;</a></p>
 
-  <div class="collection-list">
-    {% for collection in page %}
-      <article class="collection-card">
-        <h2><a href="{% url 'plasmids:collection_detail' collection.pk %}">{{ collection.name }}</a></h2>
-        {% if collection.description %}<p>{{ collection.description }}</p>{% endif %}
-        <div class="collection-meta">
-          <span class="badge">{{ collection.n_plasmid }} plasmid{{ collection.n_plasmid|pluralize }}</span>
-          {% if collection.is_public %}
-            <span class="badge public">PUBLIC</span>
-          {% else %}
-            <span class="badge private">PRIVATE</span>
-          {% endif %}
-        </div>
-      </article>
-    {% empty %}
-      <p>No available collection for the moment.</p>
-    {% endfor %}
+  <div id="box" class="table-scroll">
+    <div id="list" class="tpl-grid">
+      {% for collection in page %}
+        <a href="{% url 'plasmids:collection_detail' collection.pk %}" class="tpl-card">
+          <div class="tpl-left">
+            <h2>{{ collection.name }}</h2>
+            {% if collection.is_public %}
+              <span class="tpl-badge public">PUBLIC</span>
+            {% else %}
+              <span class="tpl-badge private">PRIVATE</span>
+            {% endif %}
+            <span class="tpl-badge count">
+              {{ collection.n_plasmid }} plasmid{{ collection.n_plasmid|pluralize }}
+            </span>
+          </div>
+
+          <p class="tpl-description">
+            {% if collection.description %}
+              {% if collection.description|length > 100 %}
+                <span class="desc_short">{{ collection.description|truncatechars:100 }}</span>
+                <span class="desc_full" hidden>{{ collection.description }}</span>
+                <button type="button" class="show_desc" style="background: none; border: none; padding: 0; font: inherit; color: var(--burgundy, #800020); text-decoration: underline; cursor: pointer;">Show</button>
+              {% else %}
+                {{ collection.description }}
+              {% endif %}
+            {% else %}
+              No description available.
+            {% endif %}
+          </p>
+
+          <div class="tpl-footer">
+            <button type="button" class="btn tpl-btn download-btn" data-url="{% url 'plasmids:correspondance_table_download' collection.pk %}">⬇ Correspondance Table</button>
+          </div>
+        </a>
+      {% empty %}
+        <p>No available collection at the moment.</p>
+      {% endfor %}
+    </div>
+
+    {% if page.has_next %}
+      <div id="loading" data-next="{{ page.next_page_number }}" data-q="{{ q }}"> ...Loading... </div>
+    {% endif %}
   </div>
 
-  {% include "partials/_pagination.html" %}
+  <button type="button" id="expend" hidden></button>
+  <noscript>{% include "partials/_pagination.html" %}</noscript>
+
+<script>
+    (function(){
+        const box = document.getElementById("box");
+        const expend = document.getElementById("expend");
+        expend.addEventListener("click", () => {
+            const open = box.classList.toggle("expended");
+            expend.textContent = open ? "collapse table" : "expend table";
+        });
+
+        const loading = document.getElementById("loading");
+        const list = document.getElementById("list");
+
+        list.addEventListener("click", (e) => {
+            const dlBtn = e.target.closest(".download-btn");
+            if (dlBtn) {
+                e.preventDefault();
+                window.location.href = dlBtn.dataset.url;
+                return;
+            }
+
+            const btn = e.target.closest(".show_desc");
+            if (!btn) return;
+
+            e.preventDefault();
+            const card = btn.closest(".tpl-card");
+            const shortSpan = card.querySelector(".desc_short");
+            const fullSpan = card.querySelector(".desc_full");
+            const showingFull = fullSpan.hidden;
+
+            shortSpan.hidden = showingFull;
+            fullSpan.hidden = !showingFull;
+            btn.textContent = showingFull ? "Hide" : "Show";
+        });
+
+        if (!loading) return;
+        const q = loading.dataset.q;
+        let next = Number(loading.dataset.next);
+        let is_loading = false;
+
+        const observer = new IntersectionObserver(async (entries) => {
+            if (!entries[0].isIntersecting || is_loading) return;
+            is_loading = true;
+            try {
+                const params = new URLSearchParams({ page: next });
+                if (q) params.set("q", q);
+                const res = await fetch("?" + params.toString());
+                if (!res.ok) throw new Error(res.status);
+                const doc = new DOMParser().parseFromString(await res.text(), "text/html");
+                list.append(...doc.querySelectorAll("#list > .tpl-card"));
+                const nextloading = doc.getElementById("loading");
+                if (nextloading) {
+                    next = Number(nextloading.dataset.next);
+                    is_loading = false;
+                } else {
+                    observer.disconnect();
+                    loading.remove();
+                }
+            } catch (err) {
+                is_loading = false;
+            }
+        }, { root: box, rootMargin: "100px" });
+
+        observer.observe(loading);
+    })();
+</script>
 {% endblock %}

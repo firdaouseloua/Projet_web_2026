@@ -1,83 +1,103 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Campaign Templates{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/style_templates.css' %}">
+{% endblock %}
 
 {% block content %}
 <style>
     .table-scroll { max-height: 420px; overflow-y: auto; border: 1px solid #c9ced3;}
     .table-scroll { max-height: 80vh;}
-    .table-scroll table { width: 100%; border-collapse: collapse; table-layout: fixed;}
-    .table-scroll th {position: sticky; top: 0; text-align: center; background-color: var(--burgundy); border: 1px solid #000000; padding: 0.75rem 0.75rem;}
-    .table-scroll td { padding: .5rem .75rem; text-align: center; border: 1px solid #000000;; overflow-wrap: break-word;}
-    .table-scroll tbody tr:nth-child(even) { background: #7c080059; height: 25px; }
-    .table-scroll tbody tr:nth-child(odd) { background: #ffdca84f; height: 25px; }
-    .table-scroll th:nth-child(1) { color: white; width: 18%; font-size: 1.2rem; font-weight: 20px;}
-    .table-scroll td:nth-child(1) { width: 18%; } 
-    .table-scroll th:nth-child(2) { color: white; width: 10%; font-size: 1.2rem; font-weight: 20px;}
-    .table-scroll td:nth-child(2) { width: 10%; } 
-    .table-scroll th:nth-child(3) { color: white; width: 60%; text-align: center; font-size: 1.2rem; font-weight: 20px;}
-    .table-scroll td:nth-child(3) { width: 60%; text-align: left;} 
-    .table-scroll th:nth-child(4) { color: white; width: 12%; font-size: 1.2rem; font-weight: 20px;}
-    .table-scroll td:nth-child(4) { width: 12%; } 
     #loading { padding: .75rem; text-align: center; opacity: .7;}
-    #box {
-  width: 80vw;
-  max-width: none;
-  margin-left: calc(50% - 40vw);
-}
+
+    #box { width: min(92vw, 1500px); max-width: none; margin-left: calc(50% - min(92vw, 1500px) / 2); border: none; }
+
+    #list { display: flex; flex-direction: column; gap: 1.25rem; padding: .5rem .25rem 1rem; }
+    #list .tpl-card { display: grid; grid-template-columns: 360px 1fr auto; align-items: center; gap: 1.5rem;
+                      width: auto; min-height: 0; padding: 1.25rem 1.75rem; text-align: left; }
+    #list .tpl-left { display: flex; flex-direction: row; align-items: center; flex-wrap: wrap; gap: .75rem; }
+    #list .tpl-badge { position: static; margin: 0; }
+    #list .tpl-card h2 { margin: 0; font-size: 1.4rem; width: auto; }
+    #list .tpl-description { margin: 0; font-size: 1.05rem; line-height: 1.7; }
+    #list .tpl-footer { margin: 0; text-align: right; }
+
+    @media (max-width: 900px) {
+        #list .tpl-card { grid-template-columns: 1fr; gap: 1rem; }
+        #list .tpl-footer { text-align: left; }
+    }
 </style>
-    <h1 style=" font-size: 2rem; font-weight: 800; text-align: center; color: var(--burgundy); margin: 0rem 0 1rem; letter-spacing: 0.03em;">Campaign Templates</h1>
-    <form method="get" style="margin-bottom: 12px;">
-        <input type="search" name="q" value="{{ q }}" placeholder="Search a template">
-        <button type="submit">Search</button>
-    </form>
-    <a href="{% url 'plasmids:collection_list' %}">
-            <button type="button" style="margin-bottom: 12px;">&larr; Go to Plasmid Collections</button>
-    </a>
-    <div id="box" class="table-scroll">
-        <table>
-            <thead>
-                <tr><th>Name</th><th>Visibility</th><th>Description</th><th>Template File</th></tr>
-            </thead>
-            <tbody id="list">
-                {% for template in page %}
-                    <tr>
-                        <td>{{ template.name }}</td>
-                        <td>{% if template.is_public %}<b>PUBLIC</b>{% else %}<b>PRIVATE</b>{% endif %}</td>
-                        <td>
-                            {% if template.template_name or template.parts or template.output_plasmid_id or template.separator or template.restriction_enzyme %}
-                                <span class="desc_short">
-                                    <b>Name</b>: {{ template.template_name }} |
-                                    <b>Enzyme restriction</b>: {{ template.restriction_enzyme }} |
-                                    <b>Separator</b>: {{ template.separator }} |
-                                    <b>{{ template.parts|length }}</b> Parts |
-                                    <b>{{ template.output_plasmid_id |length }}</b> Constructs
-                                </span>
-                                <span class="desc_full" hidden>
-                                    <b>Name</b>: {{ template.template_name }} | 
-                                    <b>Enzyme restriction</b>: {{ template.restriction_enzyme }} |
-                                    <b>Separator</b>: {{ template.separator }} <br>
-                                    <b>{{ template.parts|length }} Parts</b>: {{ template.parts|join:" -> " }} <br>
-                                    <b>{{ template.output_plasmid_id|length }} Constructs</b>: {{ template.output_plasmid_id|join:"; " }}
-                                </span>
-                                <button type="button" class="show_desc" style="background: none; border: none; padding: 0; font: inherit; color: var(--burgundy, #800020); text-decoration: underline; cursor: pointer;">Show</button>
-                            {% else %}
-                                No description available.
-                            {% endif %}
-                        </td>
-                        <td>{% if template.file %}<a href="{% url 'plasmids:template_download' template.pk %}">Click to download</a>{% endif %}</td>
-                    </tr>
-                {% empty %}
-                    <tr><td colspan="4">No available template at the moment.</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
-        {% if page.has_next %}
-            <div id="loading" data-next="{{page.next_page_number}}" data-q="{{q}}"> ...Loading... </div>
-        {% endif %}
+  <h1 class="tpl-title">Campaign Templates</h1>
+  <p class="tpl-subtitle">Pick a template to prepare your next cloning campaign</p>
+
+  <form method="get" class="search-bar" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder=" Search a template" aria-label="Search a template">
+    <button type="submit" class="btn">Search</button>
+  </form>
+
+  <p><a class="btn" href="{% url 'plasmids:collection_list' %}">&larr; Go to Plasmid Collections</a></p>
+
+  <div id="box" class="table-scroll">
+    <div id="list" class="tpl-grid">
+      {% for template in page %}
+        <article class="tpl-card">
+            <div class="tpl-left">
+                <h2>{{ template.name }}</h2>
+                {% if template.is_public %}
+                <span class="tpl-badge public">PUBLIC</span>
+                {% else %}
+                <span class="tpl-badge private">PRIVATE</span>
+                {% endif %}
+          </div>
+
+          <p class="tpl-description">
+            {% if template.template_name or template.parts or template.output_plasmid_id or template.separator or template.restriction_enzyme %}
+                <span class="desc_short">
+                    <b>Name</b>: {{ template.template_name }} |
+                    <b>Enzyme restriction</b>: {{ template.restriction_enzyme }} |
+                    <b>Separator</b>: {{ template.separator }} |
+                    <b>{{ template.parts|length }}</b> Parts |
+                    <b>{{ template.output_plasmid_id |length }}</b> Constructs
+                </span>
+                <span class="desc_full" hidden>
+                    <b>Name</b>: {{ template.template_name }} |
+                    <b>Enzyme restriction</b>: {{ template.restriction_enzyme }} |
+                    <b>Separator</b>: {{ template.separator }} <br>
+                    <b>{{ template.parts|length }} Parts</b>: {{ template.parts|join:" -> " }} <br>
+                    <b>{{ template.output_plasmid_id|length }} Constructs</b>: {{ template.output_plasmid_id|join:"; " }}
+                </span>
+                <button type="button" class="show_desc" style="background: none; border: none; padding: 0; font: inherit; color: var(--burgundy, #800020); text-decoration: underline; cursor: pointer;">Show</button>
+            {% else %}
+                No description.
+            {% endif %}
+          </p>
+
+          <div class="tpl-footer">
+            {% if not template.file %}
+              <p class="tpl-hint">No file available.</p>
+            {% elif user.is_authenticated %}
+              <a class="btn tpl-btn" href="{% url 'plasmids:template_download' template.pk %}">⬇ Download</a>
+            {% else %}
+              <span class="btn tpl-btn disabled" aria-disabled="true">X Download X</span>
+              <p class="tpl-hint">
+                You must be logged in to download.
+                <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Log in</a>
+              </p>
+            {% endif %}
+          </div>
+        </article>
+      {% empty %}
+        <p>No available template for the moment.</p>
+      {% endfor %}
     </div>
-    <button type="button" id="expend" hidden></button>
-    <noscript>{% include "partials/_pagination.html" %}</noscript>
+    {% if page.has_next %}
+        <div id="loading" data-next="{{page.next_page_number}}" data-q="{{q}}"> ...Loading... </div>
+    {% endif %}
+  </div>
+  <button type="button" id="expend" hidden></button>
+  <noscript>{% include "partials/_pagination.html" %}</noscript>
 <script>
     (function(){
         const box=document.getElementById("box");
@@ -87,18 +107,14 @@
             expend.textContent=open ? "collapse table":"expend table";
 
         });
-        
+
         const loading=document.getElementById("loading");
-        if(!loading) return;
-        const list=document.getElementById("list");
-        const q=loading.dataset.q
-        let next=Number(loading.dataset.next)
-        let is_loading=false;
-        list.addEventListener("click", (e) => {
+        const list=document.getElementById("list");           
+        list.addEventListener("click", (e) => {               
             const btn = e.target.closest(".show_desc");
             if (!btn) return;
 
-            const td = btn.closest("td");
+            const td = btn.closest(".tpl-card");              
             const shortSpan = td.querySelector(".desc_short");
             const fullSpan = td.querySelector(".desc_full");
             const showingFull = fullSpan.hidden;
@@ -107,6 +123,10 @@
             fullSpan.hidden = !showingFull;
             btn.textContent = showingFull ? "Hide" : "Show";
         });
+        if(!loading) return;
+        const q=loading.dataset.q
+        let next=Number(loading.dataset.next)
+        let is_loading=false;
         const observer=new IntersectionObserver(async (entries) => {
             if(!entries[0].isIntersecting || is_loading) return;
             is_loading=true;
@@ -116,7 +136,7 @@
                 const res=await fetch("?" + params.toString());
                 if(!res.ok) throw new Error(res.status);
                 const doc=new DOMParser().parseFromString(await res.text(), "text/html");
-                list.append(...doc.querySelectorAll("#list > tr"));
+                list.append(...doc.querySelectorAll("#list > article"));  
                 const nextloading=doc.getElementById("loading");
                 if(nextloading){
                     next=Number(nextloading.dataset.next);
@@ -134,35 +154,4 @@
         observer.observe(loading);
 })();
 </script>
-  <h1 class="list-title">Campaign Templates</h1>
-
-  <form method="get" class="search-bar" role="search">
-    <input type="search" name="q" value="{{ q }}" placeholder="Search a template" aria-label="Search a template">
-    <button type="submit" class="btn">Search</button>
-  </form>
-
-  <p><a class="btn" href="{% url 'plasmids:collection_list' %}">&larr; Go to Plasmid Collections</a></p>
-
-  <div class="collection-list">
-    {% for template in page %}
-      <article class="collection-card">
-        <h2>{{ template.name }}</h2>
-        {% if template.description %}<p>{{ template.description }}</p>{% endif %}
-        <div class="collection-meta">
-          {% if template.is_public %}
-            <span class="badge public">PUBLIC</span>
-          {% else %}
-            <span class="badge private">PRIVATE</span>
-          {% endif %}
-          {% if template.file %}
-            <a class="btn card-download" href="{% url 'plasmids:template_download' template.pk %}">⬇ Download</a>
-          {% endif %}
-        </div>
-      </article>
-    {% empty %}
-      <p>No available template for the moment.</p>
-    {% endfor %}
-  </div>
-
-  {% include "partials/_pagination.html" %}
 {% endblock %}

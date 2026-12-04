@@ -83,58 +83,19 @@
   border-radius: 999px;
 }
 
-
-/* Liste des collections */
-.list-title { color: var(--burgundy); }
-
-.collection-list { display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem; }
-
-.collection-card {
-  padding: 1rem 1.5rem;
-  background: #fff;
-  border-radius: 10px;
-  border-left: 8px solid #fb8b24;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-  text-align: left;
+/* Bouton désactivé pour les visiteurs */
+.btn.disabled,
+.btn.disabled:hover {
+  background: #b9a9a9;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
-.collection-card:nth-child(3n+2) { border-left-color: #c5d86d; }
-.collection-card:nth-child(3n)   { border-left-color: #04a777; }
-.collection-card h2 { margin: 0 0 0.4rem; font-size: 1.3rem; }
-.collection-card h2 a { text-decoration: none; }
-.collection-card h2 a:hover { text-decoration: underline; }
-
-.collection-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.badge { padding: 0.25rem 0.8rem; background: #efe3e1; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
-.badge.public { background: #037a58; color: #fff; }
-.badge.private { background: #800020; color: #fff; }
-
-/* Pagination */
-.pager { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.4rem; margin: 2rem 0; }
-
-.pager a,
-.pager .current {
-  min-width: 40px;
-  box-sizing: border-box;
-  padding: 0.55rem 0.8rem;
-  border-radius: 999px;
-  background: #fff;
+.login-hint {
+  flex-basis: 100%;
+  margin: 0.4rem 0 0;
+  text-align: right;
+  font-size: 0.85rem;
   color: #800020;
-  font-weight: 700;
-  text-decoration: none;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
-}
-
-.pager a:hover { background: #f3d9de; }
-.pager .current { background: #800020; color: #fff; }
-.pager .dots { padding: 0 0.3rem; }
-
-.collection-card h2 { color: var(--burgundy); }
-
-.collection-meta { align-items: center; }
-
-.btn.card-download {
-  margin-left: auto;
-  padding: 0.5rem 1.1rem;
-  font-size: 0.9rem;
 }
