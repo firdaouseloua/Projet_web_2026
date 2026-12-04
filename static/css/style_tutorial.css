@@ -475,3 +475,29 @@
         padding: 0.7rem 1rem;
     }
 }
+
+/* Actual screenshots cuz seeing is easier than guessing hahaha */
+
+.campaign-screenshot {
+    margin: 1.5rem auto;
+    max-width: 450px;
+    padding: 0.75rem;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.campaign-screenshot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+}
+
+.campaign-screenshot figcaption {
+    margin-top: 0.6rem;
+    text-align: center;
+    font-size: 0.85rem;
+    color: #6b5b57;
+    font-style: italic;
+}
