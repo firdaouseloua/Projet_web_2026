@@ -3,7 +3,7 @@ from os import link
 from django.core.paginator import Paginator
 from django.http import HttpResponse
 from django.shortcuts import render, get_object_or_404
-from django.db.models import FloatField, Value
+from django.db.models import FloatField, Value, Q
 from django.db.models.functions import Cast, Length, Replace
 
 from .genbank_info import parse_genbank, sequence_stats, build_map
@@ -94,6 +94,10 @@ def results(request):
 
 def plasmid_detail(request, pk):
     plasmid = get_object_or_404(visible_plasmids(request.user), pk=pk)
+    visible = Q(is_public=True)
+    if request.user.is_authenticated:
+        visible |= Q(owner=request.user)
+    collections = list(plasmid.entries.filter(visible).order_by("name"))
     sequence = (plasmid.sequence or "").upper()
 
     composition = {b: sequence.count(b) for b in "ACGT"}
@@ -130,6 +134,8 @@ def plasmid_detail(request, pk):
         "sites": sites,
         "pie": pie,
         "seqmap": build_map(length, features, sites),
+        "first_collection": collections[0] if collections else None,
+        "other_collections": collections[1:],
     })
 
 def plasmid_fasta(request, pk):
