@@ -9,6 +9,7 @@ from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.utils.http import content_disposition_header
 from .collection_utils import collection_to_zip
+from django.views.decorators.cache import never_cache
 
 from .forms import CampaignForm
 from .runner import run_campaign
@@ -124,7 +125,7 @@ def simulate_campaign(request):
         {"form": form},
     )
 
-
+@never_cache
 def campaign_result(request):
     results = get_campaign_results(request)
 
@@ -152,7 +153,7 @@ def campaign_result(request):
         },
     )
 
-
+@never_cache
 def download_results(request):
     # Download all the files, including gels and dilution tables
     results = get_campaign_results(request)
@@ -169,7 +170,7 @@ def download_results(request):
 
     return response
 
-
+@never_cache
 def download_plasmid(request, filename):
     # Just one plasmid this time. The others can stay home kkkkk
     if not re.fullmatch(r"[A-Za-z0-9_-]+\.gb", filename, re.IGNORECASE):
