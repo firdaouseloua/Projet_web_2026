@@ -4,19 +4,21 @@
 <style>
     .table-scroll { max-height: 420px; overflow-y: auto; border: 1px solid #c9ced3;}
     .table-scroll { max-height: 80vh;}
-    .table-scroll table { width: 100%; border-collapse: collapse;}
-    .table-scroll th {position: sticky; top: 0; text-align: center; background-color: #928c8c;}
-    .table-scroll td { padding: .5rem .75rem; text-align: center; border-right: 1px solid #bbb; overflow-wrap: break-word;}
-    .table-scroll tbody tr:nth-child(even) { background: rgba(119, 116, 116, 0.158); }
-    .table-scroll tbody tr:nth-child(odd) { background: rgba(250, 248, 248, 0.822); }
-    .table-scroll th:nth-child(1),
+    .table-scroll table { width: 100%; border-collapse: collapse; table-layout: fixed;}
+    .table-scroll th {position: sticky; top: 0; text-align: center; background-color: var(--burgundy); border: 1px solid #000000;}
+    .table-scroll td { padding: .5rem .75rem; text-align: center; border: 1px solid #000000;; overflow-wrap: break-word;}
+    .table-scroll tbody tr:nth-child(even) { background: #7c080059; height: 25px; }
+    .table-scroll tbody tr:nth-child(odd) { background: #ffdca84f; height: 25px; }
+    .table-scroll th:nth-child(1) { color: white; width: 18%; font-size: 1.2rem; font-weight: 20px;}
     .table-scroll td:nth-child(1) { width: 18%; } 
-    .table-scroll th:nth-child(2),
+    .table-scroll th:nth-child(2) { color: white; width: 10%; font-size: 1.2rem; font-weight: 20px;}
     .table-scroll td:nth-child(2) { width: 10%; } 
-    .table-scroll th:nth-child(3),
-    .table-scroll td:nth-child(3) { width: 60%; } 
-    .table-scroll th:nth-child(4),
+    .table-scroll th:nth-child(3) { color: white; width: 60%; text-align: center; font-size: 1.2rem; font-weight: 20px;}
+    .table-scroll td:nth-child(3) { width: 60%; text-align: left;} 
+    .table-scroll th:nth-child(4) { color: white; width: 12%; font-size: 1.2rem; font-weight: 20px;}
     .table-scroll td:nth-child(4) { width: 12%; } 
+    .table-scroll th:nth-child(5) { color: white; width: 12%; font-size: 1.2rem; font-weight: 20px;}
+    .table-scroll td:nth-child(5) { width: 12%; } 
     #loading { padding: .75rem; text-align: center; opacity: .7;}
     #box {
   width: 80vw;
@@ -24,7 +26,7 @@
   margin-left: calc(50% - 40vw);
 }
 </style>
-    <h1>Plasmid Collections</h1>
+    <h1 style=" font-size: 2rem; font-weight: 800; text-align: center; color: var(--burgundy); margin: 0rem 0 1rem; letter-spacing: 0.03em;">Plasmid Collections</h1>
     <form method="get" style="margin-bottom: 12px;">
         <input type="search" name="q" value="{{q}}" placeholder="Search a collection">
         <button type="submit">Search</button>
@@ -35,15 +37,27 @@
     <div id="box" class="table-scroll">
         <table>
             <thread>
-                <tr><th>Name</th><th>Visibility</th><th>Description</th><th>Plasmids</th></tr>
+                <tr><th>Name</th><th>Visibility</th><th>Description</th><th>Number of Plasmids</th><th>Correspondance Table</th></tr>
             </thread>
             <tbody id="list">
                 {% for collection in page %}
                     <tr>
                         <td><a href="{% url 'plasmids:collection_detail' collection.pk %}">{{ collection.name }}</a></td>
                         <td>{% if collection.is_public %}<b>PUBLIC</b>{% else %}<b>PRIVATE</b>{% endif %}</td>
-                        <td>{{ collection.description|truncatechars:100 }}</td>
+                        <td>
+                            {% if collection.description %}
+                                {% if collection.description|length > 100 %}
+                                    <span class="desc_short">{{ collection.description|truncatechars:100 }}</span>
+                                    <span class="desc_full" hidden>{{ collection.description }}</span>
+                                    <button type="button" class="show_desc" style="background: none; border: none; padding: 0; font: inherit; color: var(--burgundy, #800020); text-decoration: underline; cursor: pointer;">Show</button>
+                                {% else %}{{ collection.description }}
+                                {% endif %}
+                            {% else %}
+                                No description available.
+                            {% endif %}
+                        </td>
                         <td>{{ collection.n_plasmid }}</td>
+                        <td><a href="{% url 'plasmids:correspondance_table_download' collection.pk %}">Click to download</a></td>
                     </tr>
                     {% empty %}
                     <tr><td colspan="4">No available collection at the moment.</td></tr>
@@ -73,6 +87,19 @@
         const q=loading.dataset.q
         let next=Number(loading.dataset.next)
         let is_loading=false;
+        list.addEventListener("click", (e) => {
+            const btn = e.target.closest(".show_desc");
+            if (!btn) return;
+
+            const td = btn.closest("td");
+            const shortSpan = td.querySelector(".desc_short");
+            const fullSpan = td.querySelector(".desc_full");
+            const showingFull = fullSpan.hidden;
+
+            shortSpan.hidden = showingFull;
+            fullSpan.hidden = !showingFull;
+            btn.textContent = showingFull ? "Hide" : "Show";
+        });
         const observer=new IntersectionObserver(async (entries) => {
             if(!entries[0].isIntersecting || is_loading) return;
             is_loading=true;

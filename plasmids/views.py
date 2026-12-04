@@ -1,13 +1,15 @@
 from django.shortcuts import render, get_object_or_404
-from .models import Collection, CampaignTemplate
+from .models import Collection, CampaignTemplate, Plasmid
 
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, render
 
 from django.db.models import Count, Q
+import os
+import csv
 
 # def collection_list(request):
 #     """
@@ -51,7 +53,7 @@ def collection_list(request):
 
 def collection_detail(request, pk):
     collection = get_object_or_404(Collection.objects.filter(is_visible(request.user)), pk=pk)
-    entries = collection.entries.select_related("plasmid").defer("plasmid__sequence").order_by("plasmid__identifier")
+    entries = collection.entries.select_related("plasmid").defer("plasmid__sequence", "plasmid__genbank").order_by("plasmid__identifier")
     page = Paginator(entries, 50).get_page(request.GET.get("page"))
     return render(request,
                   "plasmids/collection_detail.html",
@@ -80,7 +82,16 @@ def template_dw(request, pk):
     template = get_object_or_404(CampaignTemplate.objects.filter(is_visible(request.user)), pk=pk)
     if not template.file:
         raise Http404
+    extension = os.path.splitext(template.file.name.rsplit("/", 1)[-1])[1]
     return FileResponse(template.file.open("rb"), 
                         as_attachment=True, 
-                        filename=template.file.name.rsplit("/", 1)[-1])
-    
+                        filename=template.name+extension)
+
+@login_required
+def collection_dw(request, pk):
+    collection = get_object_or_404(Collection.objects.filter(is_visible(request.user)), pk=pk)
+    csv_file = HttpResponse(headers={"Content-disposition": f'attachment; filename="{collection.name}.csv"'})
+    writer = csv.writer(csv_file, delimiter=";")
+    writer.writerow(["pID", "Name"])
+    writer.writerows(collection.entries.values_list("plasmid__identifier", "plasmid__name").iterator())
+    return csv_file

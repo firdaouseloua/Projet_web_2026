@@ -11,16 +11,16 @@ class Command(BaseCommand):
         real_template = CampaignTemplate.objects.exclude(name__startswith="TEST-").first()
 
         if not plasmid or real_template is None:
-            raise CommandError("No base template found, maybe run : python manage.py init_public_collections.py")
+            raise CommandError("No base template found, maybe run : python manage.py init_public_collections")
 
         nplasmid = len(plasmid)
         ## retire les anciens test s'ils existent
         Collection.objects.filter(name__startswith="TEST-").delete()
         CampaignTemplate.objects.filter(name__startswith="TEST-").delete()
 
-        Collection.objects.bulk_create(Collection(name=f"Test-collection-{i:04d}",
+        Collection.objects.bulk_create(Collection(name=f"TEST-collection-{i:04d}",
                                                   is_public = True,
-                                                  description="Automatically generated Collection for test purposes, look up command: generate_test_data")
+                                                  description="Automatically generated Collection for test purposes, look up command: generate_test_data.")
                                        for i in range(ncollection))
 
         ids = list(Collection.objects.filter(name__startswith="TEST-").values_list("id", flat=True))
@@ -34,10 +34,13 @@ class Command(BaseCommand):
         
         CollectionPlasmid.objects.bulk_create(collenction_plasmid, batch_size=5000)
         CampaignTemplate.objects.bulk_create(CampaignTemplate(name=f"TEST-template-{i:03d}",
+                                                              is_public=True,
                                                               file=real_template.file.name,
-                                                              description="fieusnisengoesgieqzngoezqngipezqnfoizeq,fzeq nvljiezqinfoiezqfnezlqj fnziqelnfmezoqinfiezqjk fezqjfunezomiqfn zmefnimeozqingoiezqjgeuqznezoqimf,zeqoifnezqimogzneqmfinqzefbezqiufnezqiof,qzemoifezpqoifnezqiunezlqigunzeiqugbzeqijnfzefqifnezqifnzeqifn zqefnezqfezqinfqezmfn,qieznfzqeifnezqoifezqifnzeqfnzqefionzqegzoifqznfoiesgoidrsngrsdbgrsugnsreingrsengrsignrisgnrsignresgnregezqigjeozqj",
-                                                              is_public=True)
-                                             for i in range(ntemplate))
+                                                              template_name=real_template.template_name,
+                                                              restriction_enzyme=real_template.restriction_enzyme,
+                                                              separator=real_template.separator,
+                                                              parts=real_template.parts,
+                                                              output_plasmid_id=real_template.output_plasmid_id) for i in range(ntemplate))
 
         self.stdout.write(self.style.SUCCESS(f"{len(ids)} collection were generated\n"
                                              f"{len(collenction_plasmid)} link were applied\n"

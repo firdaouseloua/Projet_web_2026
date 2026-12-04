@@ -5,9 +5,9 @@
     .table-scroll { max-height: 420px; overflow-y: auto; border: 1px solid #c9ced3;}
     .table-scroll { max-height: 80vh;}
     .table-scroll table { width: 100%; border-collapse: collapse; table-layout: fixed;}
-    .table-scroll th {position: sticky; top: 0; text-align: center; background-color: var(--burgundy); border: 1px solid #000000;}
+    .table-scroll th {position: sticky; top: 0; text-align: center; background-color: var(--burgundy); border: 1px solid #000000; padding: 0.75rem 0.75rem;}
     .table-scroll td { padding: .5rem .75rem; text-align: center; border: 1px solid #000000;; overflow-wrap: break-word;}
-    .table-scroll tbody tr:nth-child(even) { background: #86231c56; height: 25px; }
+    .table-scroll tbody tr:nth-child(even) { background: #7c080059; height: 25px; }
     .table-scroll tbody tr:nth-child(odd) { background: #ffdca84f; height: 25px; }
     .table-scroll th:nth-child(1) { color: white; width: 18%; font-size: 1.2rem; font-weight: 20px;}
     .table-scroll td:nth-child(1) { width: 18%; } 
@@ -34,22 +34,31 @@
     </a>
     <div id="box" class="table-scroll">
         <table>
-            <tread>
-                <tr><th>Name</th><th>Visibility</th><th>Description</th><th>Download</th></tr>
-            </tread>
+            <thead>
+                <tr><th>Name</th><th>Visibility</th><th>Description</th><th>Template File</th></tr>
+            </thead>
             <tbody id="list">
                 {% for template in page %}
                     <tr>
                         <td>{{ template.name }}</td>
                         <td>{% if template.is_public %}<b>PUBLIC</b>{% else %}<b>PRIVATE</b>{% endif %}</td>
                         <td>
-                            {% if template.description %}
-                                {% if template.description|length > 100 %}
-                                    <span class="desc_short">{{ template.description|truncatechars:100 }}</span>
-                                    <span class="desc_full" hidden>{{ template.description }}</span>
-                                    <button type="button" class="show_desc">Show</button>
-                                {% else %}{{ template.description }}
-                                {% endif %}
+                            {% if template.template_name or template.parts or template.output_plasmid_id or template.separator or template.restriction_enzyme %}
+                                <span class="desc_short">
+                                    <b>Name</b>: {{ template.template_name }} |
+                                    <b>Enzyme restriction</b>: {{ template.restriction_enzyme }} |
+                                    <b>Separator</b>: {{ template.separator }} |
+                                    <b>{{ template.parts|length }}</b> Parts |
+                                    <b>{{ template.output_plasmid_id |length }}</b> Constructs
+                                </span>
+                                <span class="desc_full" hidden>
+                                    <b>Name</b>: {{ template.template_name }} | 
+                                    <b>Enzyme restriction</b>: {{ template.restriction_enzyme }} |
+                                    <b>Separator</b>: {{ template.separator }} <br>
+                                    <b>{{ template.parts|length }} Parts</b>: {{ template.parts|join:" -> " }} <br>
+                                    <b>{{ template.output_plasmid_id|length }} Constructs</b>: {{ template.output_plasmid_id|join:"; " }}
+                                </span>
+                                <button type="button" class="show_desc" style="background: none; border: none; padding: 0; font: inherit; color: var(--burgundy, #800020); text-decoration: underline; cursor: pointer;">Show</button>
                             {% else %}
                                 No description available.
                             {% endif %}
