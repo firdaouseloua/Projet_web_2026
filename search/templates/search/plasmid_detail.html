@@ -29,7 +29,22 @@
       {% endif %}
       <div class="info-row">
         <dt>Collection(s)</dt>
-        <dd>{% for c in plasmid.entries.all %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</dd>
+        <dd>
+          {% if first_collection %}
+            {{ first_collection.name }}
+            {% if other_collections %}
+            <details class="more">
+              <summary>
+                <span class="more-open">See more ({{ other_collections|length }})</span>
+                <span class="more-close">See less</span>
+              </summary>
+              <ul>
+                {% for c in other_collections %}<li>{{ c.name }}</li>{% endfor %}
+              </ul>
+            </details>
+            {% endif %}
+          {% else %}—{% endif %}
+        </dd>
       </div>
     </dl>
 
