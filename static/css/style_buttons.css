@@ -82,3 +82,20 @@
   padding: 0.65rem 1.5rem;
   border-radius: 999px;
 }
+
+/* Bouton désactivé pour les visiteurs */
+.btn.disabled,
+.btn.disabled:hover {
+  background: #b9a9a9;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.login-hint {
+  flex-basis: 100%;
+  margin: 0.4rem 0 0;
+  text-align: right;
+  font-size: 0.85rem;
+  color: #800020;
+}

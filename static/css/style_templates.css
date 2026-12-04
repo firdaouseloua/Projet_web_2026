@@ -1,0 +1,50 @@
+.tpl-title { margin-bottom: 0.3rem; color: var(--burgundy); font-size: 2rem; }
+.tpl-subtitle { margin-top: 0; color: #6b5b57; }
+
+.tpl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.tpl-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.25rem;
+  background: #fff;
+  border-radius: 12px;
+  border-top: 8px solid #fb8b24;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.tpl-card:nth-child(3n+2) { border-top-color: #c5d86d; }
+.tpl-card:nth-child(3n)   { border-top-color: #04a777; }
+
+.tpl-card:hover { transform: translateY(-4px); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18); }
+
+.tpl-card h2 { margin: 0.8rem 0 0.4rem; color: var(--burgundy); font-size: 1.2rem; overflow-wrap: anywhere; }
+.tpl-description { margin: 0 0 1rem; line-height: 1.5; overflow-wrap: anywhere; }
+
+.tpl-badge { padding: 0.25rem 0.8rem; border-radius: 999px; color: #fff; font-size: 0.75rem; font-weight: 700; }
+.tpl-badge.public { background: #037a58; }
+.tpl-badge.private { background: #800020; }
+
+/* Bas de carte : boutons alignés */
+.tpl-footer { margin-top: auto; }
+
+.btn.tpl-btn.disabled,
+.btn.tpl-btn.disabled:hover { background: #b9a9a9; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.tpl-hint { margin: 0.6rem 0 0; font-size: 0.8rem; color: #800020; }
+
+/* Cartes des collections */
+.tpl-card h2 a { color: var(--burgundy); text-decoration: none; }
+.tpl-card h2 a:hover { text-decoration: underline; }
+
+.tpl-footer { text-align: center; }
+
+.tpl-count { margin: 0 0 0.8rem; color: #6b5b57; }
+.tpl-count strong { font-size: 1.4rem; color: var(--burgundy); }
