@@ -8,6 +8,7 @@ from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.urls import reverse
 from django.http import FileResponse, Http404, HttpResponse
+import zipfile
 from django.shortcuts import get_object_or_404, render, redirect
 from django.db import transaction
 from django.db.models import Count, Q
@@ -80,6 +81,35 @@ def collection_detail(request, pk):
                   "plasmids/collection_detail.html",
                   {"collection": collection,
                    "page": page})
+
+@login_required
+def collection_archive_dw(request, pk):
+    """
+    Retrieve all the plasmid of a collection and create its archive to download
+    """
+    collection = get_object_or_404(Collection.objects.filter(is_visible(request.user)), pk=pk)
+    entries = collection.entries.select_related("plasmid").only("filename", "plasmid__identifier", "plasmid__genbank")
+    buffer = BytesIO()
+    used_names = set()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        for entry in entries.iterator():
+            if not entry.plasmid.genbank:
+                continue
+
+            filename = os.path.basename((entry.filename or entry.plasmid.identifier).strip())
+            if not filename.lower().endswith((".gb", ".gbk")):
+                filename = f"{filename}.gb"
+            zip_file = filename
+            stem, ext = os.path.splitext(filename)
+            n = 2
+            while zip_file in used_names:
+                zip_file = f"{stem}_{n}{ext}"
+                n += 1
+            used_names.add(zip_file)
+            archive.writestr(zip_file, entry.plasmid.genbank)
+    response = HttpResponse(buffer.getvalue(), content_type="application/zip")
+    response["Content-Disposition"] = f'attachment; filename="{collection.name}.zip"'
+    return response
 
 def template_list(request):
     """

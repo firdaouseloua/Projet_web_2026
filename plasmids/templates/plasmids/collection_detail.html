@@ -33,6 +33,7 @@
 
     <h2 class="collection-subtitle">Plasmids in this collection</h2>
     <a class="btn tpl-btn" href="{% url 'plasmids:correspondance_table_download' collection.pk %}">⬇ Correspondance Table</a>
+    <a class="btn tpl-btn" href="{% url 'plasmids:collection_archive_download' collection.pk %}">⬇ GenBank (.zip)</a>
     <div id="box" class="table-card table-scroll">
         <table class="plasmid-table">
             <thead>
