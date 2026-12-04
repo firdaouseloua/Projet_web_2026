@@ -1,6 +1,6 @@
 from django import forms
 from plasmids.models import Plasmid
-from .filters import RESTRICTION_ENZYMES
+from .filters import RESTRICTION_ENZYMES, ALL_ENZYMES
 
 
 class PlasmidSearchForm(forms.Form):
@@ -19,7 +19,7 @@ class PlasmidSearchForm(forms.Form):
     plasmid_type = forms.ChoiceField(label="Type", required=False)
     restriction_sites = forms.MultipleChoiceField(
         label="Restriction sites", required=False,
-        choices=[(n, f"{n} ({site})") for n, site in RESTRICTION_ENZYMES.items()],
+        choices=[(ALL_ENZYMES, "Any restriction site")] + [(n, f"{n} ({site})") for n, site in RESTRICTION_ENZYMES.items()],
         widget=forms.CheckboxSelectMultiple,
     )
 

@@ -8,7 +8,7 @@
 {% block content %}
 {% include "partials/_summary.html" %}
 
-<h1 class="page-title">Step 3 - Run your first simulation</h1>
+<h1 class="page-title">Step 3 : Run your first simulation</h1>
 <p class="page-subtitle">Everything you need to get started</p>
 
 <section class="downloads">
@@ -45,6 +45,268 @@
     Got the files? <a href="/campaigns/">Start your simulation →</a>
   </p>
 </section>
+
+
+<!-- The files are ready!! AAAAAH !! Now comes the actual simulation :) -->
+
+<section class="account-info campaign-guide">
+
+  <h2>Configure your campaign</h2>
+
+  <p>
+    Open the simulation page and upload your filled Excel
+    template and correspondence table. The correspondence
+    table links plasmid identifiers to the part names used
+    in your campaign.
+  </p>
+
+  <h3>Choose your plasmid source</h3>
+
+  <div class="benefits">
+
+    <div class="benefit">
+      <h3>Upload a GenBank archive</h3>
+      <p>
+        Upload a ZIP archive containing the GenBank files
+        required for your assembly. For your first simulation,
+        use the archive provided in the starter files above.
+      </p>
+    </div>
+
+    <div class="benefit">
+      <h3>Select an existing collection</h3>
+      <p>
+        Reuse plasmids already stored in PlaSSSmid instead
+        of uploading a ZIP archive. Public collections are
+        available to everyone, while private collections
+        are only available to their owners.
+      </p>
+    </div>
+
+  </div>
+
+  <p class="campaign-note">
+    <strong>Important:</strong> Make sure your selected
+    collection contains every plasmid required by the
+    campaign. For example, the pYTK collection alone does
+    not contain all the plasmids needed for the Venus example.
+  </p>
+
+  <h2>Default plasmid concentration</h2>
+
+  <p>
+    Enter the default mass concentration of your input
+    plasmids in ng/µL. The form initially uses
+    <strong>200 ng/µL</strong>, as in our example campaign.
+  </p>
+  <figure class="campaign-screenshot">
+  <img
+    src="{% static 'images/tutorial/simulation_form.png' %}"
+    alt="Campaign simulation form with the required input fields"
+    loading="lazy"
+  >
+  <figcaption>
+    Figure 1 : Configuring a campaign simulation.
+  </figcaption>
+</figure>
+
+  <h2>Advanced simulation settings</h2>
+
+  <p>
+    These parameters are optional. If you leave them empty,
+    InSillyClo uses its default settings.
+  </p>
+
+  <details class="campaign-option">
+
+    <summary>Dilution parameters</summary>
+
+    <p>
+      These parameters control the volumes and concentrations
+      used by InSillyClo when calculating dilution instructions.
+    </p>
+
+    <div class="campaign-table-wrapper">
+
+      <table class="campaign-parameter-table">
+        <thead>
+          <tr>
+            <th>Parameter</th>
+            <th>Default</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr>
+            <td>Output plasmid volume</td>
+            <td>10 µL</td>
+          </tr>
+          <tr>
+            <td>Enzyme and buffer volume</td>
+            <td>2 µL</td>
+          </tr>
+          <tr>
+            <td>Minimum tip volume</td>
+            <td>0 µL</td>
+          </tr>
+          <tr>
+            <td>Minimum remaining well volume for 10x dilution</td>
+            <td>2 µL</td>
+          </tr>
+          <tr>
+            <td>Tip volume for 10x dilution</td>
+            <td>1 µL</td>
+          </tr>
+          <tr>
+            <td>Input plasmid concentration in final dilution</td>
+            <td>2 fmol/µL</td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+
+    <p>
+      For example, changing the output volume from 10 µL
+      to 12 µL changes the calculated dilution volumes.
+    </p>
+
+  </details>
+
+  <details class="campaign-option">
+
+    <summary>Individual plasmid concentrations</summary>
+
+    <p>
+      If your plasmids have different measured concentrations,
+      upload a CSV file containing their identifiers and
+      individual mass concentrations in ng/µL.
+    </p>
+
+    <p>The CSV must use semicolon-separated columns:</p>
+
+    <pre class="campaign-code">pID;Mass Concentration
+Plasmid1;150
+Plasmid2;250</pre>
+
+    <p>
+      Missing concentration values are allowed.
+    </p>
+
+  </details>
+
+  <details class="campaign-option">
+
+    <summary>Gel simulation and PCR validation</summary>
+
+    <h3>Restriction enzyme</h3>
+
+    <p>
+      Enter a restriction enzyme name to request an
+      expected digestion gel from InSillyClo.
+    </p>
+
+    <h3>PCR primer sequences</h3>
+
+    <p>
+      Upload a CSV file containing primer identifiers
+      and their corresponding nucleotide sequences.
+      The expected column names are:
+    </p>
+
+    <pre class="campaign-code">primerId;sequence</pre>
+
+    <h3>PCR primer pairs</h3>
+
+    <p>
+      Enter the identifiers of the primers to use together,
+      separated by a comma. You can provide multiple pairs,
+      using one pair per line.
+    </p>
+
+    <pre class="campaign-code">Primer1,Primer2
+Primer3,Primer4</pre>
+
+    <p>
+      A primer sequence file is required when PCR primer
+      pairs are specified.
+    </p>
+
+  </details>
+
+  <figure class="campaign-screenshot">
+  <img
+    src="{% static 'images/tutorial/advanced_options.png' %}"
+    alt="Advanced dilution, concentration and gel simulation options"
+    loading="lazy"
+  >
+  <figcaption>
+    Figure 2 : Optional simulation parameters.
+  </figcaption>
+</figure>
+
+  <h2>Run your first simulation</h2>
+
+  <ol class="campaign-instructions">
+    <li>Download the three starter files above.</li>
+    <li>Upload the Excel campaign template.</li>
+    <li>Select the GenBank archive upload option.</li>
+    <li>Upload the ZIP archive and correspondence CSV.</li>
+    <li>Keep the default concentration of 200 ng/µL.</li>
+    <li>Leave the advanced parameters empty for now.</li>
+    <li>Click <strong>Run Simulation</strong>.</li>
+  </ol>
+
+  <p class="campaign-note">
+    <strong>Expected result:</strong> The Venus example
+    should generate four plasmids, together with the
+    associated simulation and dilution files.
+  </p>
+
+  <h2>Something went wrong?</h2>
+
+  <div class="benefits">
+
+    <div class="benefit">
+      <h3>Missing plasmid sequence</h3>
+      <p>
+        Check that the plasmid identifiers in your mapping
+        file correspond to the available GenBank files.
+      </p>
+    </div>
+
+    <div class="benefit">
+      <h3>Invalid input file</h3>
+      <p>
+        Check the file extension, CSV format and Excel
+        workbook before submitting again.
+      </p>
+    </div>
+
+    <div class="benefit">
+      <h3>Simulation failed</h3>
+      <p>
+        Make sure your campaign template, correspondence
+        table and plasmid sequences are compatible.
+      </p>
+    </div>
+
+    <div class="benefit">
+      <h3>Simulation timed out</h3>
+      <p>
+        Try a smaller campaign or check that InSillyClo
+        is correctly installed if you are running locally.
+      </p>
+    </div>
+
+  </div>
+
+  <a class="signup-btn" href="{% url 'campaigns:simulate' %}">
+    Start your simulation →
+  </a>
+
+</section>
+
 
 {% include "partials/_nav_steps.html" %}
 {% endblock %}

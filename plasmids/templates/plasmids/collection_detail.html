@@ -1,8 +1,9 @@
 {% extends "base.html" %}
-{% block title %}{{ collection.name }}{% endblock %}
+
+{% block title %}Campaign Templates{% endblock %}
+
 {% block content %}
-    <h1>{{ collection.name }}</h1>
-    <p>{{ collection.description }}</p>
+  <h1 class="list-title">Campaign Templates</h1>
 
     <h2>Plasmids List</h2>
 
@@ -28,12 +29,33 @@
             {% include "partials/_pagination.html" %}
         </tbody>
     </table>
+  <form method="get" class="search-bar" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder="🔍 Search a template" aria-label="Search a template">
+    <button type="submit" class="btn">Search</button>
+  </form>
 
-    <p>
-        <a href="{% url 'plasmids:collection_list' %}">
-            Back to collections
-        </a>
-    </p>
-    
+  <p><a class="btn" href="{% url 'plasmids:collection_list' %}">&larr; Go to Plasmid Collections</a></p>
+
+  <div class="collection-list">
+    {% for template in page %}
+      <article class="collection-card">
+        <h2>{{ template.name }}</h2>
+        {% if template.description %}<p>{{ template.description }}</p>{% endif %}
+        <div class="collection-meta">
+          {% if template.is_public %}
+            <span class="badge public">PUBLIC</span>
+          {% else %}
+            <span class="badge private">PRIVATE</span>
+          {% endif %}
+          {% if template.file %}
+            <a class="btn card-download" href="{% url 'plasmids:template_download' template.pk %}">⬇ Download</a>
+          {% endif %}
+        </div>
+      </article>
+    {% empty %}
+      <p>No available template for the moment.</p>
+    {% endfor %}
+  </div>
+
+  {% include "partials/_pagination.html" %}
 {% endblock %}
-

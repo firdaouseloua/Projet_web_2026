@@ -16,6 +16,7 @@ RESTRICTION_ENZYMES = {
     "NotI": "GCGGCCGC",
     "XhoI": "CTCGAG",
 }
+ALL_ENZYMES = "all" # special value to get all restriction sites when filtering
 
 
 def _on_both_strands(pattern):
@@ -45,6 +46,8 @@ def filter_restriction_sites(enzymes):
     """
     Plasmids containing the site of at least one of the selected enzymes.
     """
+    if ALL_ENZYMES in enzymes:
+        enzymes = list(RESTRICTION_ENZYMES)
     qs = [_on_both_strands(RESTRICTION_ENZYMES[e]) for e in enzymes if e in RESTRICTION_ENZYMES]
     return reduce(operator.or_, qs) if qs else None
 
@@ -62,7 +65,7 @@ def search_plasmids(cleaned_data):
     ]
     criteria = [c for c in criteria if c is not None]
 
-    queryset = Plasmid.objects.prefetch_related("entries").defer("sequence").order_by("name")
+    queryset = Plasmid.objects.order_by("name")
     if not criteria:
         return queryset
     return queryset.filter(combine(criteria))

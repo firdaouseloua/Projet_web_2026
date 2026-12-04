@@ -1,11 +1,15 @@
 import csv
 import io
 import math
+import zipfile
 
 from django import forms
 from openpyxl import load_workbook
 from django.db.models import Q
 from plasmids.models import Collection
+
+MAX_XLSX_MEMBERS = 2000
+MAX_XLSX_UNCOMPRESSED_SIZE = 100 * 1024 * 1024
 
 class CampaignForm(forms.Form):
     # The Excel file telling InSillyClo what we're trying to build
@@ -106,7 +110,7 @@ class CampaignForm(forms.Form):
         super().__init__(*args, **kwargs)
 
         # Public collections for everyone, private ones for their owners
-        # No sneaky collection stealing here ablabalaba
+        # Nooo sneaky collection stealing here ablabalaba
 
         visibility = Q(is_public=True)
 
@@ -131,8 +135,22 @@ class CampaignForm(forms.Form):
                 "The Excel template must not exceed 10 MB."
             )
 
-        # A file called Excel isn't necessarily Excel. Trust issues!!
         try:
+            # Excel files are ZIP archives in disguise!! Trust issues again :)
+            with zipfile.ZipFile(template) as archive:
+                members = archive.infolist()
+
+                if (
+                    len(members) > MAX_XLSX_MEMBERS
+                    or sum(m.file_size for m in members)
+                    > MAX_XLSX_UNCOMPRESSED_SIZE
+                ):
+                    raise forms.ValidationError(
+                        "The decompressed Excel template is too large."
+                    )
+
+            template.seek(0)
+
             workbook = load_workbook(
                 template,
                 read_only=True,
@@ -140,6 +158,9 @@ class CampaignForm(forms.Form):
             )
 
             workbook.close()
+
+        except forms.ValidationError:
+            raise
 
         except Exception:
             raise forms.ValidationError(

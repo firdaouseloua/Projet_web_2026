@@ -1,61 +1,89 @@
 {% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ plasmid.name }} - PlaSSSmid{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/style_detail.css' %}">
+{% endblock %}
+
 {% block content %}
-<p><a href="javascript:history.back()">← Retour aux résultats</a></p>
+<div class="detail">
+  <p><a class="back-link" href="javascript:history.back()">← Back to results</a></p>
 
-<h1>{{ plasmid.name }}</h1>
+  <h1 class="detail-title">{{ plasmid.name }}</h1>
 
-<dl>
-  <dt>Type</dt><dd>{{ plasmid.plasmid_type|default:"—" }}</dd>
-  <dt>Longueur</dt><dd>{{ length }} pb</dd>
-  {% if gc is not None %}<dt>Taux de GC</dt><dd>{{ gc }} %</dd>{% endif %}
-  <dt>Collection(s)</dt>
-  <dd>
-    {# Adapte "collection_set" au nom réel de la relation dans plasmids/models.py #}
-    {% for c in plasmid.entries.all %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}
-  </dd>
-</dl>
+  <div class="stats">
+    <div class="stat"><span>Type</span><strong>{{ plasmid.plasmid_type|default:"—" }}</strong></div>
+    <div class="stat"><span>Length</span><strong>{{ length }} bp</strong></div>
+    {% if gc is not None %}
+      <div class="stat"><span>GC content</span><strong>{{ gc }} %</strong></div>
+    {% endif %}
+    <div class="stat">
+      <span>Collection(s)</span>
+      <strong>{% for c in plasmid.entries.all %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</strong>
+    </div>
+  </div>
 
-{% if general.topology %}
-<p>Topologie : {{ general.topology }} · Molécule : {{ general.molecule_type }}
-   {% if general.date %}· Date : {{ general.date }}{% endif %}</p>
-{% endif %}
+  {% if general.topology %}
+    <p class="general">
+      Topology: {{ general.topology }} · Molecule: {{ general.molecule_type }}
+      {% if general.date %}· Date: {{ general.date }}{% endif %}
+    </p>
+  {% endif %}
 
-<h2>Composition</h2>
-<p>
-  {% for base, n in composition.items %}{{ base }} : {{ n }}{% if not forloop.last %} · {% endif %}{% endfor %}
-</p>
+  <section class="card">
+    <h2>Composition</h2>
+    <div class="bases">
+      {% for base, n in composition.items %}
+        <span class="base"><strong>{{ base }}</strong> {{ n }}</span>
+      {% endfor %}
+    </div>
+  </section>
 
-<h2>Annotations ({{ features|length }})</h2>
-{% if features %}
-<table style="margin: 1rem auto;">
-  <thead><tr><th>Nom</th><th>Type</th><th>Début</th><th>Fin</th><th>Longueur</th><th>Brin</th></tr></thead>
-  <tbody>
-    {% for f in features %}
-    <tr>
-      <td>{{ f.label|default:"—" }}</td><td>{{ f.type }}</td>
-      <td>{{ f.start }}</td><td>{{ f.end }}</td><td>{{ f.length }} pb</td><td>{{ f.strand }}</td>
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
-{% else %}<p>Aucune annotation.</p>{% endif %}
+  <section class="card">
+    <h2>Annotations ({{ features|length }})</h2>
+    {% if features %}
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>Name</th><th>Type</th><th>Start</th><th>End</th><th>Length</th><th>Strand</th></tr></thead>
+          <tbody>
+            {% for f in features %}
+              <tr>
+                <td>{{ f.label|default:"—" }}</td><td>{{ f.type }}</td>
+                <td>{{ f.start }}</td><td>{{ f.end }}</td><td>{{ f.length }} bp</td><td>{{ f.strand }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p>No annotation.</p>
+    {% endif %}
+  </section>
 
-<h2>Sites de restriction</h2>
-<table style="margin: 1rem auto;">
-  <thead><tr><th>Enzyme</th><th>Coupures</th><th>Positions</th></tr></thead>
-  <tbody>
-    {% for s in sites %}
-    <tr>
-      <td>{{ s.enzyme }}</td><td>{{ s.count }}</td>
-      <td>{{ s.positions|join:", "|default:"—" }}</td>
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
+  <section class="card">
+    <h2>Restriction sites</h2>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead><tr><th>Enzyme</th><th>Cuts</th><th>Positions</th></tr></thead>
+        <tbody>
+          {% for s in sites %}
+            <tr><td>{{ s.enzyme }}</td><td>{{ s.count }}</td><td>{{ s.positions|join:", "|default:"—" }}</td></tr>
+          {% empty %}
+            <tr><td colspan="3">No restriction site.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-<h2>Séquence complète</h2>
-<p><a href="{% url 'search:plasmid_fasta' plasmid.pk %}">Télécharger en FASTA</a></p>
+  <section class="card">
+    <h2>Full sequence</h2>
+    <p><a class="fasta-btn" href="{% url 'search:plasmid_fasta' plasmid.pk %}">⬇ Download FASTA</a></p>
+<pre class="sequence">{% for start, chunk in lines %}{{ start|stringformat:"6d" }}  {{ chunk }}
+{% empty %}No sequence available.{% endfor %}</pre>
+  </section>
+</div>
 
-<pre style="font-family: monospace; overflow-x: auto; background: #f6f6f6; padding: 1em;">{% for start, chunk in lines %}{{ start|stringformat:"6d" }}  {{ chunk }}
-{% empty %}Aucune séquence disponible.{% endfor %}</pre>
 {% endblock %}
