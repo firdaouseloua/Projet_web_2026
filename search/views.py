@@ -34,7 +34,7 @@ def search(request):
 
 
 def results(request):
-    form = PlasmidSearchForm(request.GET or None)
+    form = PlasmidSearchForm(request.GET)
     if not form.is_valid():
         return render(request, "search/search.html", {"form": form})
 
@@ -131,7 +131,7 @@ def plasmid_detail(request, pk):
         "pie": pie,
     })
 
-def plasmid_fasta(pk):
+def plasmid_fasta(request, pk):
     plasmid = get_object_or_404(Plasmid, pk=pk)
     sequence = plasmid.sequence or ""
     body = "\n".join(sequence[i:i + LINE_WIDTH] for i in range(0, len(sequence), LINE_WIDTH))
